@@ -1,0 +1,14 @@
+# Week 2: Kubernetes host prerequisites. Pin to the instructor baseline.
+kube_version: "1.36.4"
+kube_minor: "{{ kube_version.split('.')[0] }}.{{ kube_version.split('.')[1] }}"
+kube_repo_baseurl: "https://pkgs.k8s.io/core:/stable:/v{{ kube_minor }}/rpm/"
+kube_repo_gpgkey: "https://pkgs.k8s.io/core:/stable:/v{{ kube_minor }}/rpm/repodata/repomd.xml.key"
+kube_kernel_modules:
+  - overlay
+  - br_netfilter
+kube_sysctls:
+  net.ipv4.ip_forward: "1"
+  net.bridge.bridge-nf-call-iptables: "1"
+  net.bridge.bridge-nf-call-ip6tables: "1"
+# kubectl lives on the control plane only (course rule: not on laptops, not needed on workers).
+kube_kubectl_groups: [control_plane]
