@@ -1,0 +1,31 @@
+# Managed by Ansible. Contains no secrets; the bootstrap token is generated at init time.
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+bootstrapTokens:
+  - ttl: 15m0s
+localAPIEndpoint:
+  advertiseAddress: "{{ kubeadm_advertise_address }}"
+  bindPort: {{ kubeadm_api_port }}
+nodeRegistration:
+  name: "{{ inventory_hostname }}"
+  criSocket: "{{ kubeadm_cri_socket }}"
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: "{{ kubeadm_kubernetes_version }}"
+clusterName: "{{ kubeadm_cluster_name }}"
+controlPlaneEndpoint: "{{ kubeadm_api_host }}:{{ kubeadm_api_port }}"
+networking:
+  podSubnet: "{{ kubeadm_pod_cidr }}"
+  serviceSubnet: "{{ kubeadm_service_cidr }}"
+  dnsDomain: cluster.local
+apiServer:
+  certSANs:
+    - "{{ kubeadm_api_host }}"
+    - "{{ kubeadm_advertise_address }}"
+    - "{{ hostvars[groups['api_lb'][0]].inventory_hostname }}"
+    - "{{ inventory_hostname }}"
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd

@@ -44,3 +44,5 @@ terraform.tfvars
 *.auto.tfvars
 *.crt.private
 secrets-private/
+
+bullshit.txt
