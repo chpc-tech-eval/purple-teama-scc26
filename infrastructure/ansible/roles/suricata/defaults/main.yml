@@ -1,0 +1,4 @@
+# Week 3 Part B (README step 6): Suricata on edge-01 in IDS mode (alert only, NO inline blocking).
+# Watches the edge's default-route NIC, i.e. traffic arriving from the private team networks.
+# Traffic that arrives decrypted on the WireGuard interface (wg0) is not captured by this setup.
+suricata_interface: "{{ ansible_facts['default_ipv4']['interface'] }}"

@@ -1,0 +1,4 @@
+# Managed by Ansible. One deliberately benign rule for the Week-3 detection drill.
+# Fires on a UDP packet containing the marker text, e.g. sent from k8s-cp-01 with:
+#   echo SCC26-IDS-TEST > /dev/udp/<edge-private-ip>/9999
+alert udp any any -> any any (msg:"SCC26 benign IDS test marker"; content:"SCC26-IDS-TEST"; sid:9000001; rev:1;)

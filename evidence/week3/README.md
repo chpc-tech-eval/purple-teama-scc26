@@ -23,7 +23,23 @@ kubectl -n monitoring exec deploy/prometheus-server -c prometheus-server -- wget
 Grafana: screenshot of the `SCC26 Platform Overview` dashboard showing live data (loaded from Git, not built in the GUI).
 
 ## Part B: Wazuh and Suricata
-_Not started._
+Pinned: Wazuh 4.14.10 (manager and agents), Suricata from EPEL. IDS mode only, no inline blocking. Git SHA used: `<git rev-parse --short HEAD>`
+Run on `edge-01`, paste output:
+```
+sudo systemctl is-active wazuh-manager
+sudo /var/ossec/bin/agent_control -l
+sudo systemctl is-active suricata
+sudo suricata -T -c /etc/suricata/suricata.yaml
+sudo tail -n 20 /var/log/suricata/eve.json
+```
+### Fresh detection drill (authorised, benign)
+Start time (UTC): `<fill>`   End time (UTC): `<fill>`
+Action: one UDP packet with the marker text `SCC26-IDS-TEST` sent from `k8s-cp-01` to `edge-01` (private IP), port 9999.
+```
+sudo grep SCC26-IDS-TEST /var/log/suricata/eve.json | tail -n 3
+sudo grep -i 'SCC26' /var/ossec/logs/alerts/alerts.json | tail -n 3
+```
+Paste output and the matching Grafana time window here.
 
 ## Part C: Student Project Platform
 _Not started._

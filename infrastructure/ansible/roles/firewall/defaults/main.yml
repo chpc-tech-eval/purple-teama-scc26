@@ -3,5 +3,8 @@ edge_fw_wireguard_interface: wg0
 edge_fw_podman_bridge: podman0
 # Secure default: SSH only from team ranges. Set true only during bootstrap (week1 README step 22).
 edge_fw_allow_public_ssh: false
+# Week 3: Wazuh agents reach the manager on edge-01 (1514 = events, 1515 = enrolment), team ranges only.
+edge_fw_wazuh_enabled: true
+edge_fw_wazuh_ports: [1514, 1515]
 # Required, set in private group_vars (never committed):
 #   edge_fw_private_cidrs: ["<mgmt-cidr>", "<k8s-cidr>", "<vpn-cidr>"]

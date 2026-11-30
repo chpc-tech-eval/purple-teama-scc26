@@ -1,0 +1,56 @@
+- name: Enable EPEL (Suricata is packaged there)
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+
+- name: Install Suricata
+  ansible.builtin.dnf:
+    name: suricata
+    state: present
+  notify: Restart suricata
+
+# IDS mode: capture only. No NFQUEUE / inline IPS, per the Week-3 baseline.
+- name: Set the capture interface
+  ansible.builtin.copy:
+    dest: /etc/sysconfig/suricata
+    content: |
+      # Managed by Ansible. IDS (af-packet capture), not inline.
+      OPTIONS="-i {{ suricata_interface }} --user suricata"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart suricata
+
+- name: Create the local rules directory
+  ansible.builtin.file:
+    path: /etc/suricata/rules
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the SCC26 local test rule
+  ansible.builtin.template:
+    src: scc26-local.rules.j2
+    dest: /etc/suricata/rules/scc26-local.rules
+    owner: root
+    group: root
+    mode: "0644"
+  register: suricata_local_rules
+  notify: Restart suricata
+
+# suricata-update merges downloaded rule sets and the local rules into suricata.rules.
+- name: Build the rule set
+  ansible.builtin.command: suricata-update
+  changed_when: suricata_local_rules.changed
+  notify: Restart suricata
+
+- name: Validate the Suricata configuration
+  ansible.builtin.command: suricata -T -c /etc/suricata/suricata.yaml
+  changed_when: false
+
+- name: Enable and start Suricata
+  ansible.builtin.systemd_service:
+    name: suricata
+    enabled: true
+    state: started
