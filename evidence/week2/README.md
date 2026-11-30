@@ -37,3 +37,19 @@ Image versions         cilium             quay.io/cilium/cilium:v1.20.1@sha256:a
                        cilium-operator    quay.io/cilium/operator-generic:v1.20.1@sha256:6c3885fc7b629099fdbe2a5c87869c86feb825fa18fae299eac0f61918d16ecf: 1
 [rocky@k8s-cp-01 ~]$ 
 ```
+
+## Argo CD + Sealed Secrets (Part D)
+Pinned: Argo CD `v3.5.7` (non-HA), Sealed Secrets `v0.39.1`. Git SHA used: `<git rev-parse --short HEAD>`
+
+Run on `k8s-cp-01`, then paste the output below:
+```
+kubectl -n argocd get pods
+kubectl -n kube-system get deployment sealed-secrets-controller
+kubectl -n argocd get applications
+kubectl -n argocd get application root -o jsonpath='{.spec.source.repoURL} {.spec.source.targetRevision} {.spec.source.path}{"\n"}'
+```
+Run on the workstation (public certificate only):
+```
+openssl x509 -in ~/.config/scc26-secrets/purple-teama-sealed-secrets.cert -noout -subject -dates
+grep -c 'PRIVATE KEY' ~/.config/scc26-secrets/purple-teama-sealed-secrets.cert   # must print 0
+```

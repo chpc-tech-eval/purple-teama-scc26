@@ -1,0 +1,34 @@
+# Week2 README step 12: export ONLY the Sealed Secrets public sealing certificate.
+# The controller serves it at /v1/cert.pem (this is what `kubeseal --fetch-cert` calls), via the
+# API server's service proxy, so no Secret object and no private key is ever read.
+- name: Fetch the public sealing certificate from the controller
+  ansible.builtin.command: >-
+    kubectl get --raw
+    /api/v1/namespaces/kube-system/services/http:sealed-secrets-controller:8080/proxy/v1/cert.pem
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  register: sealed_secrets_cert
+  changed_when: false
+
+- name: Refuse anything that is not a lone public certificate
+  ansible.builtin.assert:
+    that:
+      - sealed_secrets_cert.stdout.startswith('-----BEGIN CERTIFICATE-----')
+      - "'PRIVATE KEY' not in sealed_secrets_cert.stdout"
+    fail_msg: "The controller did not return a public certificate; not writing anything to the workstation."
+
+- name: Create the private secrets directory on the workstation
+  ansible.builtin.file:
+    path: "{{ sealed_secrets_cert_dest | dirname }}"
+    state: directory
+    mode: "0700"
+  delegate_to: localhost
+  become: false
+
+- name: Write the public certificate on the workstation
+  ansible.builtin.copy:
+    content: "{{ sealed_secrets_cert.stdout }}\n"
+    dest: "{{ sealed_secrets_cert_dest }}"
+    mode: "0644"
+  delegate_to: localhost
+  become: false
