@@ -1,0 +1,68 @@
+- name: Resolve the Cilium CLI release
+  ansible.builtin.uri:
+    url: https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt
+    return_content: true
+  register: cilium_cli_stable
+  when: cilium_cli_version | length == 0
+  changed_when: false
+
+- name: Set the Cilium CLI release to install
+  ansible.builtin.set_fact:
+    cilium_cli_release: "{{ cilium_cli_version if cilium_cli_version | length > 0 else cilium_cli_stable.content | trim }}"
+
+- name: Check the installed Cilium CLI
+  ansible.builtin.command: /usr/local/bin/cilium version --client
+  register: cilium_cli_installed
+  changed_when: false
+  failed_when: false
+
+- name: Download and install the Cilium CLI
+  become: true
+  when: cilium_cli_release not in cilium_cli_installed.stdout
+  block:
+    - name: Download the CLI archive and its checksum
+      ansible.builtin.get_url:
+        url: "https://github.com/cilium/cilium-cli/releases/download/{{ cilium_cli_release }}/cilium-linux-{{ cilium_cli_arch }}.tar.gz{{ item }}"
+        dest: "/tmp/cilium-linux-{{ cilium_cli_arch }}.tar.gz{{ item }}"
+        mode: "0600"
+      loop: ["", ".sha256sum"]
+
+    - name: Verify the checksum
+      ansible.builtin.command: "sha256sum --check cilium-linux-{{ cilium_cli_arch }}.tar.gz.sha256sum"
+      args:
+        chdir: /tmp
+      changed_when: false
+
+    - name: Unpack the CLI into /usr/local/bin
+      ansible.builtin.unarchive:
+        src: "/tmp/cilium-linux-{{ cilium_cli_arch }}.tar.gz"
+        dest: /usr/local/bin
+        remote_src: true
+
+    - name: Remove the downloaded files
+      ansible.builtin.file:
+        path: "/tmp/cilium-linux-{{ cilium_cli_arch }}.tar.gz{{ item }}"
+        state: absent
+      loop: ["", ".sha256sum"]
+
+- name: Check whether Cilium is already installed
+  ansible.builtin.command: kubectl -n kube-system get daemonset cilium
+  environment:
+    KUBECONFIG: "{{ cilium_kubeconfig }}"
+  register: cilium_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install Cilium (kube-proxy retained, Kubernetes IPAM)
+  ansible.builtin.command: >-
+    /usr/local/bin/cilium install --version {{ cilium_version }}
+    {% for v in cilium_helm_values %}--set {{ v }} {% endfor %}
+  environment:
+    KUBECONFIG: "{{ cilium_kubeconfig }}"
+  when: cilium_installed.rc != 0
+
+- name: Wait until Cilium reports ready
+  ansible.builtin.command: /usr/local/bin/cilium status --wait --wait-duration 10m
+  environment:
+    KUBECONFIG: "{{ cilium_kubeconfig }}"
+  changed_when: false

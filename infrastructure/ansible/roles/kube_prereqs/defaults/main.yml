@@ -6,6 +6,8 @@ kube_repo_gpgkey: "https://pkgs.k8s.io/core:/stable:/v{{ kube_minor }}/rpm/repod
 kube_kernel_modules:
   - overlay
   - br_netfilter
+  # kube-proxy sets net.netfilter.nf_conntrack_max at start-up and crashes if this module is absent.
+  - nf_conntrack
 kube_sysctls:
   net.ipv4.ip_forward: "1"
   net.bridge.bridge-nf-call-iptables: "1"
