@@ -1,0 +1,5 @@
+# Week 2: container runtime. Pin to the instructor baseline; do not upgrade one node alone.
+# If dnf cannot find this exact version, the play fails on purpose (no silent upgrade):
+# check what the repo offers with `dnf --showduplicates list containerd.io` on a node.
+containerd_version: "2.4.2"
+containerd_repo_url: "https://download.docker.com/linux/rhel/docker-ce.repo"

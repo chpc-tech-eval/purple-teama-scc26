@@ -1,0 +1,13 @@
+# Week 2: kubeadm bootstrap. Keep kubeadm_kubernetes_version in sync with kube_version
+# (roles/kube_prereqs/defaults/main.yml): kubeadm must match the installed packages.
+kubeadm_kubernetes_version: "v1.36.4"
+kubeadm_cluster_name: purple-teama
+kubeadm_service_cidr: "10.96.0.0/12"
+kubeadm_cri_socket: "unix:///run/containerd/containerd.sock"
+kubeadm_api_port: 6443
+# Deliberately NO default for kubeadm_pod_cidr: it cannot be changed without rebuilding the
+# cluster, so set it on purpose in inventories/private/group_vars/all.yml.
+# Stable API endpoint = the HAProxy host (first api_lb host in the inventory).
+kubeadm_api_host: "{{ hostvars[groups['api_lb'][0]].ansible_host }}"
+kubeadm_advertise_address: "{{ ansible_host }}"
+kubeadm_config_path: /root/kubeadm-config.yaml

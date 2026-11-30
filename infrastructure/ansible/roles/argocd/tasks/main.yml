@@ -1,0 +1,104 @@
+# Bootstrap Argo CD, Sealed Secrets and the root Application (week2 README steps 10-11).
+# Idempotent: installs are skipped when the pinned version is already running, and the root
+# Application is applied with plain `kubectl apply`, which reports "unchanged" on a re-run.
+
+# ---------------------------------------------------------------- Argo CD
+- name: Check whether the pinned Argo CD is already running
+  ansible.builtin.command: >-
+    kubectl -n {{ argocd_namespace }} get deployment argocd-server
+    -o jsonpath={.spec.template.spec.containers[0].image}
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  register: argocd_image
+  changed_when: false
+  failed_when: false
+
+- name: Check whether the Argo CD namespace exists
+  ansible.builtin.command: "kubectl get namespace {{ argocd_namespace }}"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  register: argocd_ns
+  changed_when: false
+  failed_when: false
+
+- name: Create the Argo CD namespace
+  ansible.builtin.command: "kubectl create namespace {{ argocd_namespace }}"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  when: argocd_ns.rc != 0
+
+# Server-side apply is required: the ApplicationSet CRD is too large for the
+# last-applied-configuration annotation that client-side apply writes.
+- name: Install Argo CD {{ argocd_version }}
+  ansible.builtin.command: >-
+    kubectl apply -n {{ argocd_namespace }} --server-side --force-conflicts
+    -f {{ argocd_manifest_url }}
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  when: argocd_version not in argocd_image.stdout
+
+- name: Wait for the Argo CD CRDs to be established
+  ansible.builtin.command: "kubectl wait --for=condition=Established --timeout=120s crd/{{ item }}"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  loop:
+    - applications.argoproj.io
+    - applicationsets.argoproj.io
+    - appprojects.argoproj.io
+  changed_when: false
+
+- name: Wait for the Argo CD deployments
+  ansible.builtin.command: "kubectl -n {{ argocd_namespace }} rollout status deployment/{{ item }} --timeout=300s"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  loop: "{{ argocd_deployments }}"
+  changed_when: false
+
+- name: Wait for the Argo CD application controller
+  ansible.builtin.command: "kubectl -n {{ argocd_namespace }} rollout status statefulset/{{ item }} --timeout=300s"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  loop: "{{ argocd_statefulsets }}"
+  changed_when: false
+
+# ---------------------------------------------------------------- Sealed Secrets
+- name: Check whether the pinned Sealed Secrets controller is already running
+  ansible.builtin.command: >-
+    kubectl -n kube-system get deployment sealed-secrets-controller
+    -o jsonpath={.spec.template.spec.containers[0].image}
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  register: sealed_secrets_image
+  changed_when: false
+  failed_when: false
+
+- name: Install the Sealed Secrets controller {{ sealed_secrets_version }}
+  ansible.builtin.command: >-
+    kubectl apply --server-side --force-conflicts -f {{ sealed_secrets_manifest_url }}
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  when: (sealed_secrets_version | regex_replace('^v', '')) not in sealed_secrets_image.stdout
+
+- name: Wait for the Sealed Secrets controller
+  ansible.builtin.command: "kubectl -n kube-system rollout status deployment/sealed-secrets-controller --timeout=300s"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  changed_when: false
+
+# ---------------------------------------------------------------- Root Application
+- name: Read the root Application from the repository
+  ansible.builtin.set_fact:
+    argocd_root_manifest: >-
+      {{ lookup('ansible.builtin.file', argocd_root_app_src)
+         if argocd_root_target_revision | length == 0
+         else lookup('ansible.builtin.file', argocd_root_app_src)
+              | regex_replace('(?m)^(\\s*targetRevision:).*$', '\\1 ' ~ argocd_root_target_revision) }}
+
+- name: Apply the root Application
+  ansible.builtin.command: kubectl apply -f -
+  args:
+    stdin: "{{ argocd_root_manifest }}"
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+  register: argocd_root_apply
+  changed_when: "'unchanged' not in argocd_root_apply.stdout"

@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smoke
+spec:
+  replicas: 1          # step 19: the harmless Git change is bumping this to 2
+  selector:
+    matchLabels:
+      app: smoke
+  template:
+    metadata:
+      labels:
+        app: smoke
+    spec:
+      containers:
+        - name: web
+          image: docker.io/library/busybox:1.37.0
+          command: ["sh", "-c", "mkdir -p /www && echo scc26-smoke-ok > /www/index.html && exec httpd -f -p 8080 -h /www"]
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smoke
+spec:
+  selector:
+    app: smoke
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: smoke
+  annotations:
+    cert-manager.io/cluster-issuer: scc26-ca
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [smoke.purple-teama.scc26.lan]
+      secretName: smoke-tls
+  rules:
+    - host: smoke.purple-teama.scc26.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smoke
+                port:
+                  number: 80

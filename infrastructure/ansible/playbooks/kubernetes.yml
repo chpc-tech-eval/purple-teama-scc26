@@ -1,0 +1,21 @@
+# Week 2: kubeadm bootstrap (week2 README step 4).
+# Initialises k8s-cp-01 if /etc/kubernetes/admin.conf is absent, then joins the workers one at a time.
+# Bootstrap tokens are short-lived runtime material and never written to Git or inventory.
+- name: Initialise the control plane
+  hosts: control_plane
+  become: true
+  tasks:
+    - name: Run kubeadm init
+      ansible.builtin.include_role:
+        name: kubeadm
+        tasks_from: init
+
+- name: Join the workers
+  hosts: workers
+  become: true
+  serial: 1
+  tasks:
+    - name: Run kubeadm join
+      ansible.builtin.include_role:
+        name: kubeadm
+        tasks_from: join

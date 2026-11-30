@@ -1,0 +1,33 @@
+# Week 2 Part D: bootstrap Argo CD + Sealed Secrets from the control plane (README steps 10-12).
+# Ansible installs the two controllers and the root Application, then hands over to Argo CD.
+# Everything runs on k8s-cp-01 with the admin kubeconfig that already lives there.
+
+# Argo CD: non-HA manifest, pinned. Bump deliberately, never track a moving tag.
+argocd_version: "v3.5.7"
+argocd_namespace: argocd
+argocd_manifest_url: "https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml"
+# Workloads that must be rolled out before the root Application is applied.
+argocd_deployments:
+  - argocd-server
+  - argocd-repo-server
+  - argocd-redis
+  - argocd-applicationset-controller
+  - argocd-dex-server
+  - argocd-notifications-controller
+argocd_statefulsets:
+  - argocd-application-controller
+
+# Sealed Secrets controller (installs into kube-system as sealed-secrets-controller).
+sealed_secrets_version: "v0.39.1"
+sealed_secrets_manifest_url: "https://github.com/bitnami/sealed-secrets/releases/download/{{ sealed_secrets_version }}/controller.yaml"
+
+# Root Application: the file in Git is the single source of truth.
+argocd_root_app_src: "{{ playbook_dir }}/../../../gitops/bootstrap/root-application.yaml"
+# Empty = use the targetRevision written in the file (dev). Set it only to test a branch
+# before it is merged, e.g. -e argocd_root_target_revision=feature/week2-k8s-prereqs
+argocd_root_target_revision: ""
+
+# PUBLIC sealing certificate, copied to the workstation. The private key never leaves the cluster.
+sealed_secrets_cert_dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/scc26-secrets/purple-teama-sealed-secrets.cert"
+
+argocd_kubeconfig: "/home/{{ ansible_user }}/.kube/config"

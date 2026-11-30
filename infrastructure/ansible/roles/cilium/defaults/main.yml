@@ -1,0 +1,11 @@
+# Week 2 Part C: Cilium CNI bootstrap, run on the control plane (README steps 7-9).
+# Instructor-pinned Cilium baseline. Retain kube-proxy for first bring-up.
+cilium_version: "1.20.1"
+# Cilium CLI release, pinned to what the first successful run installed (evidence/week2/README.md).
+cilium_cli_version: "v0.20.3"
+cilium_cli_arch: amd64
+# Kubernetes IPAM hands each node the PodCIDR kubeadm carved out of kubeadm_pod_cidr (10.244.0.0/16).
+# Cilium's default cluster-pool IPAM uses 10.0.0.0/8, which contains the 10.20.x.x VM networks.
+cilium_helm_values:
+  - "ipam.mode=kubernetes"
+cilium_kubeconfig: "/home/{{ ansible_user }}/.kube/config"

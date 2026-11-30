@@ -1,0 +1,40 @@
+# Week 2 Part E (README steps 13-15): Cinder CSI via Argo CD.
+# Source 1 = upstream chart (pinned). Source 2 = this repo: StorageClasses + the SEALED cloud config.
+# The plaintext credential never enters Git; see gitops/templates/cinder-csi-secret.example.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cinder-csi
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubernetes.github.io/cloud-provider-openstack
+      chart: openstack-cinder-csi
+      targetRevision: 2.36.2
+      helm:
+        valuesObject:
+          secret:
+            enabled: true
+            create: false          # the SealedSecret in source 2 creates it
+            name: cinder-csi-cloud-config
+          storageClass:
+            enabled: false         # StorageClasses are defined in Git (source 2)
+    - repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+      targetRevision: dev
+      path: gitops/resources/cinder-csi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
