@@ -53,3 +53,58 @@ Run on the workstation (public certificate only):
 openssl x509 -in ~/.config/scc26-secrets/purple-teama-sealed-secrets.cert -noout -subject -dates
 grep -c 'PRIVATE KEY' ~/.config/scc26-secrets/purple-teama-sealed-secrets.cert   # must print 0
 ```
+
+## Cinder CSI (Part E)
+Pinned: chart `openstack-cinder-csi` 2.36.2. Git SHA used: `<git rev-parse --short HEAD>`
+Run on `k8s-cp-01`, then paste the output below:
+```
+kubectl -n argocd get applications
+kubectl -n kube-system get pods | grep -i cinder
+kubectl get storageclass
+```
+Confirm on the workstation that the committed file is a SealedSecret and holds no plaintext:
+```
+grep -c '^kind: SealedSecret' gitops/resources/cinder-csi/cinder-csi-cloud-config-sealed.yaml   # must print 1
+```
+
+### Persistence test (write, recreate, read)
+```
+kubectl -n storage-test get pvc,pv
+kubectl -n storage-test exec deploy/marker -- sh -c 'echo "scc26-$(date -u +%FT%TZ)" > /data/marker; cat /data/marker'
+kubectl -n storage-test delete pod -l app=marker
+kubectl -n storage-test get pods -w
+kubectl -n storage-test exec deploy/marker -- cat /data/marker      # must print the SAME marker
+```
+Paste output here.
+
+## Traefik, cert-manager, DNS and TLS (Part F)
+Pinned: cert-manager v1.20.2, Traefik chart 41.1.1. TLS is issued by a team-internal CA (`scc26-ca`), served over NodePort 30443.
+```
+kubectl -n cert-manager get pods
+kubectl -n traefik get pods,svc
+kubectl get ingress -A
+kubectl get certificate -A
+```
+Browser-path proof from the workstation over the VPN (DNS -> TLS -> Traefik -> Service -> Pod):
+```
+curl -sv --resolve smoke.purple-teama.scc26.lan:30443:10.20.20.21 https://smoke.purple-teama.scc26.lan:30443/ -k 2>&1 | grep -E 'issuer|subject|scc26-smoke-ok'
+```
+Paste output here.
+
+## GitOps behaviour (Part G)
+1. Git change: `replicas: 1` to `2` in `gitops/resources/ingress-smoke/smoke.yaml` on a feature branch, merged to `dev`. Paste `kubectl -n ingress-smoke get deploy` before and after.
+2. Drift (only if instructed): `kubectl -n ingress-smoke scale deploy smoke --replicas=3`, then show Argo self-heal back to 2. Paste output.
+
+## Week-2 acceptance gate
+| Gate | Status | Proof |
+| --- | --- | --- |
+| Runtime | `<fill>` | containerd + `crictl info` on all nodes |
+| kubeadm | `<fill>` | `/readyz` via HAProxy |
+| Nodes | `<fill>` | CP + 2 workers registered |
+| Cilium | done | connectivity test above |
+| Argo | `<fill>` | root app on `dev` |
+| Sealed Secrets | `<fill>` | controller healthy, cert has no private key |
+| Cinder | `<fill>` | persistence test above |
+| Ingress | `<fill>` | curl output above |
+| GitOps | `<fill>` | replica change reconciled |
+| PR | `<fill>` | merged into `dev` |

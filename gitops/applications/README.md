@@ -2,6 +2,16 @@
 
 The `root` Application (`gitops/bootstrap/root-application.yaml`) watches this directory on `dev`.
 Every `Application` manifest added here is picked up and reconciled automatically.
-
-Planned, in README order: `cinder-csi` (step 15), `cert-manager`, `traefik` (Part F), then monitoring (Week 3).
 Plain `.md` files are ignored by Argo CD, so this file is safe to keep.
+
+| Application | Source | Namespace | Depends on |
+| --- | --- | --- | --- |
+| `cinder-csi` | upstream chart `openstack-cinder-csi` 2.36.2 + `gitops/resources/cinder-csi` | kube-system | SealedSecret `cinder-csi-cloud-config` (sealed by hand, committed) |
+| `storage-test` | `gitops/resources/storage-test` | storage-test | `cinder-csi` |
+| `cert-manager` | upstream chart `cert-manager` v1.20.2 | cert-manager | none |
+| `cert-manager-config` | `gitops/resources/cert-manager-config` | cert-manager | cert-manager CRDs |
+| `traefik` | upstream chart `traefik` 41.1.1 (NodePort 30080/30443) | traefik | none |
+| `ingress-smoke` | `gitops/resources/ingress-smoke` | ingress-smoke | `traefik`, `cert-manager-config` |
+
+Ordering is handled with retries rather than sync waves: the only real prerequisites are the CRDs and the credential.
+Monitoring etc. arrive in Week 3.

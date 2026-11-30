@@ -1,0 +1,35 @@
+# Team-internal CA. There is no public DNS zone or ACME credential for this POC, so TLS is issued by
+# a CA that cert-manager generates inside the cluster. The CA private key exists only as a Secret
+# in the cluster (scc26-ca-root); nothing secret is in Git.
+# If the instructor supplies a real domain + ACME/DNS-01 plan, add a second ClusterIssuer here.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: scc26-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: scc26-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: purple-teama-scc26-ca
+  secretName: scc26-ca-root
+  duration: 8760h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: scc26-selfsigned
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: scc26-ca
+spec:
+  ca:
+    secretName: scc26-ca-root
