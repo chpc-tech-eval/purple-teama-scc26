@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Sign in">
+  <h1>SCC26 Student Platform</h1>
+  <p class="muted">Purple Team A</p>
+  <form id="login" class="card" autocomplete="on">
+    <h2>Sign in</h2>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required maxlength="254" />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" />
+    <button type="submit">Sign in</button>
+    <p id="msg" class="msg" role="status"></p>
+    <p class="muted">No account yet? <a href="/register/">Register</a></p>
+  </form>
+</Base>
+
+<script>
+  import { api, errorText } from '../scripts/api.js';
+  const msg = document.getElementById('msg');
+  api('/me').then((r) => { if (r.ok) location.replace('/dashboard/'); });
+  document.getElementById('login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'msg'; msg.textContent = 'Signing in…';
+    const r = await api('/login', { method: 'POST', body: {
+      email: document.getElementById('email').value,
+      password: document.getElementById('password').value } });
+    if (r.ok) { location.assign('/dashboard/'); return; }
+    msg.className = 'msg error'; msg.textContent = errorText(r);
+  });
+</script>

@@ -1,0 +1,24 @@
+# DNS -> TLS (team CA) -> Traefik -> web (/) and api (/api). /metrics is deliberately NOT routed.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: student-platform
+  annotations:
+    cert-manager.io/cluster-issuer: scc26-ca
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [platform.purple-teama.scc26.lan]
+      secretName: platform-tls
+  rules:
+    - host: platform.purple-teama.scc26.lan
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: {name: api, port: {number: 8000}}
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: web, port: {number: 80}}

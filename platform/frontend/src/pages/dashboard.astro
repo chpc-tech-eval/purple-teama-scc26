@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Dashboard">
+  <div class="row">
+    <div>
+      <h1 id="team">Loading…</h1>
+      <p class="muted">Project <code id="slug"></code></p>
+    </div>
+    <button id="logout" class="secondary" type="button">Sign out</button>
+  </div>
+
+  <section class="card">
+    <h2>Your profile</h2>
+    <dl>
+      <dt>Email</dt><dd id="p-email"></dd>
+      <dt>Member since</dt><dd id="p-since"></dd>
+    </dl>
+    <form id="profile">
+      <label for="display_name">Display name</label>
+      <input id="display_name" type="text" required maxlength="80" />
+      <button type="submit">Save</button>
+      <span id="pmsg" class="msg" role="status"></span>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Platform status</h2>
+    <dl id="status"></dl>
+    <p id="smsg" class="msg muted"></p>
+  </section>
+</Base>
+
+<script>
+  import { api, errorText } from '../scripts/api.js';
+  const $ = (id) => document.getElementById(id);
+
+  function addRow(dl, label, value, pill) {
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd');
+    if (pill) { const s = document.createElement('span'); s.className = `pill ${pill}`; s.textContent = value; dd.append(s); }
+    else dd.textContent = value;
+    dl.append(dt, dd);
+  }
+
+  async function loadStatus() {
+    const r = await api('/status');
+    if (r.status === 401) return location.replace('/');
+    const dl = $('status'); dl.replaceChildren();
+    if (!r.ok) { $('smsg').textContent = errorText(r); return; }
+    const s = r.data;
+    addRow(dl, 'API', `v${s.api.version} (${s.api.build})`);
+    addRow(dl, 'API uptime', `${Math.floor(s.api.uptime_seconds / 60)} min`);
+    addRow(dl, 'Database', s.database.ok ? 'connected' : 'unavailable', s.database.ok ? 'up' : 'down');
+    if (s.database.ok) { addRow(dl, 'Registered users', String(s.database.users)); addRow(dl, 'Active sessions', String(s.database.active_sessions)); }
+    addRow(dl, 'Monitoring targets', s.prometheus ? `${s.prometheus.up} of ${s.prometheus.total} up` : 'not available');
+    $('smsg').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+  }
+
+  (async () => {
+    const r = await api('/me');
+    if (!r.ok) return location.replace('/');
+    const u = r.data;
+    $('team').textContent = u.team.name; $('slug').textContent = u.team.slug;
+    $('p-email').textContent = u.email; $('p-since').textContent = new Date(u.created_at).toLocaleDateString();
+    $('display_name').value = u.display_name;
+    loadStatus(); setInterval(loadStatus, 30000);
+  })();
+
+  $('profile').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await api('/me', { method: 'PATCH', body: { display_name: $('display_name').value } });
+    $('pmsg').className = r.ok ? 'msg ok' : 'msg error';
+    $('pmsg').textContent = r.ok ? 'Saved' : errorText(r);
+  });
+
+  $('logout').addEventListener('click', async () => { await api('/logout', { method: 'POST' }); location.assign('/'); });
+</script>

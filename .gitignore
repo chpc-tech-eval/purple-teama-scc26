@@ -37,12 +37,33 @@ infrastructure/ansible/inventories/private/
 kubeconfig
 *.kubeconfig
 
-# --- macOS ---
+# macOS 
 .DS_Store
 
 terraform.tfvars
 *.auto.tfvars
 *.crt.private
 secrets-private/
+
+# Python (platform/api) 
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Astro (platform/frontend)
+node_modules/
+platform/frontend/dist/
+.astro/
+npm-debug.log*
+
+# Editors
+.vscode/
+*.swp
+
 
 bullshit.txt
