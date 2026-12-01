@@ -14,6 +14,7 @@ Plain `.md` files are ignored by Argo CD, so this file is safe to keep.
 | `prometheus` | upstream chart `prometheus` 29.37.0 (10Gi PVC, `cinder-default`) | monitoring | `cinder-csi` |
 | `grafana` | upstream chart `grafana` 10.5.15 + `gitops/resources/monitoring` | monitoring | `prometheus`, SealedSecret `grafana-admin`, `cert-manager-config` |
 | `ingress-smoke` | `gitops/resources/ingress-smoke` | ingress-smoke | `traefik`, `cert-manager-config` |
+| `agent-control-plane` | `gitops/resources/agent-control-plane` (Week 4; prune off, waves -4..2) | agent-control-plane | `cinder-csi`, `prometheus`, `student-platform`, four `acp-*` SealedSecrets |
 
 Ordering is handled with retries rather than sync waves: the only real prerequisites are the CRDs and the credential.
 Monitoring etc. arrive in Week 3.

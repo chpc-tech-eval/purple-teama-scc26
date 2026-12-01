@@ -1,0 +1,56 @@
+# Wave 1 (README step 8): migration runs after PostgreSQL is Ready and before the API/worker.
+# Adapted from the upstream reference. The upstream job first reads acp1.schema_version to gate
+# UPGRADES of an existing database; on our fresh database that table does not exist yet, so this
+# runs the image's own checksum-checked migration driver directly. It uses the schema-OWNER
+# credential, which the API and worker never receive.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: acp-migrate
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: agent-control-plane
+        acp-role: migration
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: migrate
+        image: REPLACE_ACP_API_IMAGE@sha256:REPLACE_ACP_API_DIGEST
+        command:
+        - python
+        - -m
+        - agent_control_plane.migrate
+        env:
+        - name: ACP_MIGRATION_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: acp-db-owner
+              key: ACP_MIGRATION_DATABASE_URL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 256Mi

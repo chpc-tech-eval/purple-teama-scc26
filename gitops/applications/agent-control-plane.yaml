@@ -1,0 +1,32 @@
+# Week 4: Agent Control Plane (ACP PostgreSQL + migration + API + singleton Hermes worker).
+# Adapted from the upstream reference. Needs four SealedSecrets in gitops/resources/agent-control-plane
+# and the image/model values filled in (see the README in that directory).
+# Depends on: cinder-csi (PVCs), prometheus (the fixed diagnostic), student-platform (the only caller).
+# prune is deliberately OFF and there is no deletion finalizer: removing a file or this Application
+# must never delete PostgreSQL, the PVCs, the secrets or the run history.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: agent-control-plane
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+    targetRevision: dev
+    path: gitops/resources/agent-control-plane
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: agent-control-plane
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m
