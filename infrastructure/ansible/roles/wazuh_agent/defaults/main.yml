@@ -1,0 +1,3 @@
+# Week 3 Part B (README step 4): Wazuh agents on the team VMs that are not the manager.
+# Manager address comes from wazuh_manager_address (private inventory, see wazuh_common).
+wazuh_agent_name: "{{ inventory_hostname }}"

@@ -1,0 +1,32 @@
+- name: Check the manager address is set
+  ansible.builtin.assert:
+    that:
+      - wazuh_manager_address is defined
+      - wazuh_manager_address | length > 0
+    fail_msg: "Set wazuh_manager_address in private inventory group_vars/all.yml (edge-01's private IP)."
+
+# The package scriptlet reads these variables on FIRST install: it writes the manager address
+# and the agent name into ossec.conf. Enrolment happens when the agent first starts.
+- name: Install the Wazuh agent (pinned)
+  ansible.builtin.dnf:
+    name: "wazuh-agent-{{ wazuh_version }}"
+    enablerepo: wazuh
+    state: present
+  environment:
+    WAZUH_MANAGER: "{{ wazuh_manager_address }}"
+    WAZUH_AGENT_NAME: "{{ wazuh_agent_name }}"
+  notify: Restart wazuh-agent
+
+# Keeps re-runs correct if the manager address ever changes after the first install.
+- name: Point the agent at the manager
+  ansible.builtin.replace:
+    path: /var/ossec/etc/ossec.conf
+    regexp: '(<address>)[^<]*(</address>)'
+    replace: '\g<1>{{ wazuh_manager_address }}\g<2>'
+  notify: Restart wazuh-agent
+
+- name: Enable and start the Wazuh agent
+  ansible.builtin.systemd_service:
+    name: wazuh-agent
+    enabled: true
+    state: started

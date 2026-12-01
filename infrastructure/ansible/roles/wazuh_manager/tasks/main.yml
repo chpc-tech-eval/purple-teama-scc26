@@ -1,0 +1,30 @@
+- name: Install the Wazuh manager (pinned)
+  ansible.builtin.dnf:
+    name: "wazuh-manager-{{ wazuh_version }}"
+    enablerepo: wazuh
+    state: present
+  notify: Restart wazuh-manager
+
+# Suricata -> Wazuh path (README step 4 diagram: EVE JSON -> Wazuh/analysis).
+- name: Read Suricata EVE JSON with the manager's log collector
+  ansible.builtin.blockinfile:
+    path: /var/ossec/etc/ossec.conf
+    marker: "<!-- {mark} ANSIBLE: suricata eve.json -->"
+    insertbefore: "</ossec_config>"
+    block: |
+      <localfile>
+        <log_format>json</log_format>
+        <location>{{ wazuh_manager_suricata_eve_path }}</location>
+      </localfile>
+  notify: Restart wazuh-manager
+
+# Refuse to (re)start the manager with a broken config.
+- name: Test the manager configuration
+  ansible.builtin.command: /var/ossec/bin/wazuh-analysisd -t
+  changed_when: false
+
+- name: Enable and start the Wazuh manager
+  ansible.builtin.systemd_service:
+    name: wazuh-manager
+    enabled: true
+    state: started

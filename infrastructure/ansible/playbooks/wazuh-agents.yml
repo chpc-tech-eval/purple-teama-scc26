@@ -1,0 +1,8 @@
+# Week 3 Part B (README step 4): Wazuh agents on every team VM except edge-01 (the manager host).
+# Run the edge play first so the manager is listening: edge.yml --tags wazuh,suricata
+- name: Install Wazuh agents on the private VMs
+  hosts: via_edge
+  become: true
+  roles:
+    - role: wazuh_agent
+      tags: [wazuh]

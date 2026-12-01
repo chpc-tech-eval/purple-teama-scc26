@@ -1,0 +1,4 @@
+# Week 3 Part B (README steps 4-5): Wazuh Manager on edge-01.
+# The manager host is monitored by the manager itself (agent 000): do NOT install an agent here.
+# Suricata EVE JSON is read by the manager's own log collector.
+wazuh_manager_suricata_eve_path: /var/log/suricata/eve.json

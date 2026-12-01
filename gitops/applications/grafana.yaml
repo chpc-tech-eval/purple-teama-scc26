@@ -1,0 +1,65 @@
+# Week 3 Part A (README step 3): Grafana with Git-managed dashboards loaded by the sidecar.
+# Source 1 = chart (pinned). Source 2 = this repo: sealed admin credential + dashboard ConfigMaps.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: grafana
+      targetRevision: 10.5.15
+      helm:
+        valuesObject:
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          persistence:
+            enabled: true
+            size: 5Gi
+            storageClassName: cinder-default
+          datasources:
+            datasources.yaml:
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  uid: prometheus
+                  type: prometheus
+                  access: proxy
+                  url: http://prometheus-server.monitoring.svc.cluster.local
+                  isDefault: true
+          sidecar:
+            dashboards:
+              enabled: true
+              label: grafana_dashboard
+              labelValue: "1"
+              searchNamespace: monitoring
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: scc26-ca
+            hosts:
+              - grafana.purple-teama.scc26.lan
+            tls:
+              - secretName: grafana-tls
+                hosts: [grafana.purple-teama.scc26.lan]
+    - repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+      targetRevision: dev
+      path: gitops/resources/monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 5
+      backoff: {duration: 15s, factor: 2, maxDuration: 5m}

@@ -22,6 +22,9 @@ table inet edge_filter {
 {% else %}
     ip saddr @team_ranges tcp dport 22 accept comment "SSH team only"
 {% endif %}
+{% if edge_fw_wazuh_enabled %}
+    ip saddr @team_ranges tcp dport { {{ edge_fw_wazuh_ports | join(', ') }} } accept comment "Wazuh agents (team only)"
+{% endif %}
   }
 
   chain forward {

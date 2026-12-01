@@ -1,2 +1,5 @@
 team_ssh_public_keys:
   - "<ssh-ed25519 AAAA... teammate-name>"
+
+# Week 3: edge-01's PRIVATE IP, where the Wazuh manager listens (agents connect here).
+wazuh_manager_address: "<EDGE_PRIVATE_IP>"
