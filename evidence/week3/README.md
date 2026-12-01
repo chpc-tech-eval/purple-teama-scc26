@@ -32,6 +32,33 @@ sudo systemctl is-active suricata
 sudo suricata -T -c /etc/suricata/suricata.yaml
 sudo tail -n 20 /var/log/suricata/eve.json
 ```
+
+```
+[rocky@edge-01 ~]$ sudo systemctl is-active wazuh-manager
+sudo /var/ossec/bin/agent_control -l
+sudo systemctl is-active suricata
+sudo suricata -T -c /etc/suricata/suricata.yaml
+sudo tail -n 20 /var/log/suricata/eve.json
+active
+
+Wazuh agent_control. List of available agents:
+   ID: 000, Name: edge-01 (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: api-lb-01, IP: any, Active
+   ID: 002, Name: k8s-cp-01, IP: any, Active
+   ID: 003, Name: k8s-worker-01, IP: any, Active
+   ID: 004, Name: k8s-worker-02, IP: any, Active
+
+List of agentless devices:
+
+active
+i: suricata: This is Suricata version 7.0.17 RELEASE running in SYSTEM mode
+i: suricata: Configuration provided was successfully loaded. Exiting.
+[rocky@edge-01 ~]$ sudo grep -a nosuchuser /var/ossec/logs/alerts/alerts.json | tail -n 2
+{"timestamp":"2026-12-01T13:42:04.768+0200","rule":{"level":5,"description":"sshd: Attempt to login using a non-existent user","id":"5710","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtimes":1,"mail":false,"groups":["syslog","sshd","authentication_failed","invalid_login"],"gdpr":["IV_35.7.d","IV_32.2"],"gpg13":["7.1"],"hipaa":["164.312.b"],"nist_800_53":["AU.14","AC.7","AU.6"],"pci_dss":["10.2.4","10.2.5","10.6.1"],"tsc":["CC6.1","CC6.8","CC7.2","CC7.3"]},"agent":{"id":"003","name":"k8s-worker-01","ip":"10.20.20.21"},"manager":{"name":"edge-01"},"id":"1796125324.3126267","full_log":"Dec 01 11:42:04 k8s-worker-01 sshd[96170]: Invalid user nosuchuser from 10.20.99.13 port 51671","predecoder":{"program_name":"sshd","timestamp":"Dec 01 11:42:04","hostname":"k8s-worker-01"},"decoder":{"parent":"sshd","name":"sshd"},"data":{"srcip":"10.20.99.13","srcport":"51671","srcuser":"nosuchuser"},"location":"journald"}
+{"timestamp":"2026-12-01T13:53:10.361+0200","rule":{"level":3,"description":"Successful sudo to ROOT executed.","id":"5402","mitre":{"id":["T1548.003"],"tactic":["Privilege Escalation","Defense Evasion"],"technique":["Sudo and Sudo Caching"]},"firedtimes":2,"mail":false,"groups":["syslog","sudo"],"pci_dss":["10.2.5","10.2.2"],"gpg13":["7.6","7.8","7.13"],"gdpr":["IV_32.2"],"hipaa":["164.312.b"],"nist_800_53":["AU.14","AC.7","AC.6"],"tsc":["CC6.8","CC7.2","CC7.3"]},"agent":{"id":"000","name":"edge-01"},"manager":{"name":"edge-01"},"id":"1796125990.3133413","full_log":"Dec 01 11:53:09 edge-01 sudo[76515]:    rocky : TTY=pts/0 ; PWD=/home/rocky ; USER=root ; COMMAND=/bin/grep -a nosuchuser /var/ossec/logs/alerts/alerts.json","predecoder":{"program_name":"sudo","timestamp":"Dec 01 11:53:09","hostname":"edge-01"},"decoder":{"parent":"sudo","name":"sudo","ftscomment":"First time user executed the sudo command"},"data":{"srcuser":"rocky","dstuser":"root","tty":"pts/0","pwd":"/home/rocky","command":"/bin/grep -a nosuchuser /var/ossec/logs/alerts/alerts.json"},"location":"journald"}
+[rocky@edge-01 ~]$ 
+```
+
 ### Fresh detection drill (authorised, benign)
 Start time (UTC): `<fill>`   End time (UTC): `<fill>`
 Action: one UDP packet with the marker text `SCC26-IDS-TEST` sent from `k8s-cp-01` to `edge-01` (private IP), port 9999.

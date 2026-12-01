@@ -22,7 +22,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       # If the GHCR package is private, create a SealedSecret of type kubernetes.io/dockerconfigjson
       # named ghcr-pull (read-only token) and uncomment:
-      # imagePullSecrets: [{name: ghcr-pull}]
+      imagePullSecrets: [{name: ghcr-pull}]
       containers:
         - name: api
           image: ghcr.io/chpc-tech-eval/purple-teama-scc26/student-platform-api@sha256:c7b82033eb86d1752b50b6f44d7a94cda810ede2744747a6403190d9615ddd39

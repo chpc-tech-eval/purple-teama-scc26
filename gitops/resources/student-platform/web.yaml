@@ -16,10 +16,10 @@ spec:
         runAsUser: 101           # nginx user in the unprivileged image
         runAsGroup: 101
         seccompProfile: {type: RuntimeDefault}
-      # imagePullSecrets: [{name: ghcr-pull}]   # only if the GHCR package is private
+      imagePullSecrets: [{name: ghcr-pull}]   # only if the GHCR package is private
       containers:
         - name: web
-          image: ghcr.io/chpc-tech-eval/purple-teama-scc26/student-platform-web@sha256:c7b82033eb86d1752b50b6f44d7a94cda810ede2744747a6403190d9615ddd39
+          image: ghcr.io/chpc-tech-eval/purple-teama-scc26/student-platform-web@sha256:eb0c98aa6f88afcbacba60373b6e59df5031ca8d
           ports:
             - {name: http, containerPort: 8080}
           readinessProbe:
