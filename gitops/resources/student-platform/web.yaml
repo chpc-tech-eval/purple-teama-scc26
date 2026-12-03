@@ -19,7 +19,7 @@ spec:
       imagePullSecrets: [{name: ghcr-pull}]   # only if the GHCR package is private
       containers:
         - name: web
-          image: ghcr.io/chpc-tech-eval/purple-teama-scc26/student-platform-web@sha256:eb0c98aa6f88afcbacba60373b6e59df5031ca8d
+          image: ghcr.io/chpc-tech-eval/purple-teama-scc26/student-platform-web@sha256:9dbe747a9ad651e4cf6d358f6e078f6965912063caaf3cd44d7af44786b70855
           ports:
             - {name: http, containerPort: 8080}
           readinessProbe:

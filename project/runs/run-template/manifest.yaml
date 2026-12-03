@@ -1,0 +1,60 @@
+schema_version: '1.0'
+run_id: run-000-template        # e.g. 2026-12-05T1400Z-phase1
+project: purple-teama-scc26
+
+scenario:
+  id: ""                        # supplied by instructor
+  team_role: ""                 # attacker | defender (this phase)
+
+source:
+  repository: <team-repo-url>
+  commit: ""                    # frozen Week-4 Git SHA
+  dirty: false
+
+software:
+  images:
+    student_platform: ""        # sha256 digest
+    acp_api: ""                 # fill after Week 4
+    hermes_worker: ""           # fill after Week 4
+
+authorised_scope:
+  source: ""                    # logical names only, no secrets
+  target: ""
+
+timing:                         # all UTC, RFC3339
+  baseline_start: ""
+  baseline_end: ""
+  scenario_start: ""
+  scenario_end: ""
+
+expected_evidence: [host, network, application]
+
+actual_evidence:
+  wazuh: []                     # alert IDs / export file paths
+  suricata: []                  # eve.json event refs
+  prometheus: ""                # query window used
+
+detections:
+  first_detection_utc: ""
+  correct_interpretation_utc: ""
+  containment_utc: ""           # only if exercised
+  recovery_utc: ""              # only if exercised
+
+metrics:
+  T_detect: ""
+  T_identify: ""
+  T_contain: ""
+  T_recover: ""
+
+findings:
+  false_positives: []
+  false_negatives: []
+  telemetry_gaps: []
+
+acp:
+  task_id: ""
+  evidence_ids: []
+  result_id: ""
+  human_review_notes: ""
+
+status: planned                 # planned | completed | failed
