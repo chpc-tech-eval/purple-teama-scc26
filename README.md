@@ -4,6 +4,8 @@ Welcome to the CHPC SCC26 student engineering programme. The first four weeks ar
 
 ## Team status (5 December 2026)
 
+**Project site (for judges):** <https://chpc-tech-eval.github.io/purple-teama-scc26/>
+
 **Start here:** [docs/HANDOVER.md](docs/HANDOVER.md) answers what was built, how it is rebuilt and what is incomplete.
 Paper: [paper/paper.pdf](paper/paper.pdf). Release notes: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
