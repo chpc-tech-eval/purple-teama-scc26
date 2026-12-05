@@ -19,7 +19,9 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ACP_NS="agent-control-plane"
 PLATFORM_NS="student-platform"
 ACP_OUT="$REPO/gitops/resources/agent-control-plane"
-PLATFORM_OUT="$REPO/gitops/resources/student-platform"
+# acp-signing is kept in gitops/staged/ until Week 4 is activated; it then moves to
+# gitops/resources/student-platform/ (see gitops/staged/README.md).
+PLATFORM_OUT="$REPO/gitops/staged"
 DB_HOST="agent-control-plane-postgres.${ACP_NS}.svc.cluster.local:5432/agent_control_plane"
 ACP_SECRETS="acp-db-owner acp-db-app acp-verification acp-model"
 

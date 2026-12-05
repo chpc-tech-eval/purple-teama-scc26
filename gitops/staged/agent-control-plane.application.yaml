@@ -1,3 +1,6 @@
+# STAGED, NOT ACTIVE. Argo CD's root Application only reads gitops/applications/, so this file
+# deploys nothing while it lives in gitops/staged/. To activate, see gitops/staged/README.md.
+#
 # Week 4: Agent Control Plane (ACP PostgreSQL + migration + API + singleton Hermes worker).
 # Adapted from the upstream reference. Needs four SealedSecrets in gitops/resources/agent-control-plane
 # and the image/model values filled in (see the README in that directory).

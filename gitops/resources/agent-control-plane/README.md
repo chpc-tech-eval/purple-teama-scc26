@@ -12,10 +12,14 @@ Plain `.md` files are ignored by Argo CD.
 | 1 | Migration Job (schema-owner credential) | `migrate-job.yaml` |
 | 2 | ACP API, singleton Hermes worker (own PVC) | `api.yaml`, `hermes.yaml` |
 
-The Student Platform signing key (`acp-signing`) is sealed into `gitops/resources/student-platform/`.
+**Status: staged, not deployed.** No Argo CD Application points at this directory yet; the Application
+manifest and the Student Platform signing secret wait in `gitops/staged/` (see the README there).
+
+The Student Platform signing key (`acp-signing`) is sealed into `gitops/staged/` and moves to
+`gitops/resources/student-platform/` on activation.
 Plaintext secrets are generated and sealed with `gitops/templates/acp-secrets.sh`; see that file.
 
-## Do not merge into `dev` until
+## Do not activate until
 ```bash
 # RUN ON: WORKSTATION, from the repository root. Both must print nothing / 4.
 grep -rn "REPLACE_" gitops/resources/agent-control-plane --include='*.yaml'
