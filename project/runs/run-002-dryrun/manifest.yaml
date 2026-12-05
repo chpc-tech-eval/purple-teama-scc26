@@ -1,0 +1,67 @@
+schema_version: '1.0'
+run_id: run-002-dryrun
+project: purple-teama-scc26
+purpose: DRY-RUN practice (mixed good/bad logins). Not the instructor scenario, not graded.
+
+scenario:
+  id: dryrun-mixed-ssh-002      # our own label, not an instructor ID
+  team_role: self-test (both sides)
+  description: 10 SSH attempts k8s-cp-01 -> edge-01. 7 bad (nonexistent user), 3 good (key login as scc26-good). Ground truth in evidence/truth.txt.
+
+source:
+  repository: <team-repo-url>
+  commit: ""                    # run: git rev-parse HEAD
+  dirty: false
+
+software:
+  images:
+    student_platform: n/a for this dry-run
+    acp_api: n/a (Week 4 not accepted yet)
+    hermes_worker: n/a (Week 4 not accepted yet)
+
+authorised_scope:
+  source: k8s-cp-01
+  target: edge-01
+  notes: team-owned hosts only. Temporary test account scc26-good, removed after the run.
+
+timing:                         # UTC, fill in during the run
+  baseline_start: ""
+  baseline_end: ""
+  scenario_start: ""
+  scenario_end: ""
+
+expected_evidence: [host, network]
+# expected: sshd log + Wazuh alerts for the 7 bad attempts only (host);
+#           Suricata ssh flow events for all 10 attempts (network)
+
+actual_evidence:
+  wazuh: []
+  suricata: []
+  prometheus: n/a
+  host_logs: []
+  ground_truth: evidence/truth.txt
+
+detections:
+  first_detection_utc: ""
+  correct_interpretation_utc: ""
+  containment_utc: n/a          # fill if the containment step is done
+  recovery_utc: n/a
+
+metrics:
+  T_detect: ""
+  T_identify: ""
+  T_contain: n/a
+  T_recover: n/a
+
+findings:
+  false_positives: []           # alerts raised on the 3 good logins
+  false_negatives: []           # bad attempts with no alert
+  telemetry_gaps: []
+
+acp:
+  task_id: n/a (blocked on Week 4)
+  evidence_ids: []
+  result_id: n/a
+  human_review_notes: ""
+
+status: planned                 # planned | completed | failed
