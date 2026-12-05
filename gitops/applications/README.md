@@ -15,5 +15,8 @@ Plain `.md` files are ignored by Argo CD, so this file is safe to keep.
 | `grafana` | upstream chart `grafana` 10.5.15 + `gitops/resources/monitoring` | monitoring | `prometheus`, SealedSecret `grafana-admin`, `cert-manager-config` |
 | `ingress-smoke` | `gitops/resources/ingress-smoke` | ingress-smoke | `traefik`, `cert-manager-config` |
 
+Week 4 (`agent-control-plane`) is staged but not active: its Application lives in `gitops/staged/` until the
+instructor-approved images and model endpoint are available. See `gitops/staged/README.md`.
+
 Ordering is handled with retries rather than sync waves: the only real prerequisites are the CRDs and the credential.
 Monitoring etc. arrive in Week 3.

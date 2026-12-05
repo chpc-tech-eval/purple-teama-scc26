@@ -1,0 +1,14 @@
+# Wave -4 (README step 6: "storage class/persistent policy if needed").
+# The team default class (cinder-default) has reclaimPolicy Delete. ACP history is canonical state, so
+# its volumes use a Retain class: deleting a claim must not silently destroy the Cinder volume.
+# No `type` parameter, same reasoning as gitops/resources/cinder-csi/storageclasses.yaml.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: cinder-agent-retain
+  annotations:
+    argocd.argoproj.io/sync-wave: '-4'
+provisioner: cinder.csi.openstack.org
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer

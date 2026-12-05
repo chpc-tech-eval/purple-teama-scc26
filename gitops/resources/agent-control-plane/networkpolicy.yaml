@@ -1,0 +1,172 @@
+# Wave -2: policies exist before any workload starts. Adapted from the upstream reference.
+# Default deny, then only the flows the Phase-1 slice needs:
+#   student-platform api -> ACP API :8080
+#   api / worker / migration -> ACP PostgreSQL :5432
+#   worker -> Prometheus server :9090 (the fixed read-only diagnostic)
+#   worker -> ONE approved model endpoint (README step 9: not a whole GPU subnet)
+#   everything -> cluster DNS
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-default-deny
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-dns
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-api-from-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: agent-control-plane
+      acp-role: api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    # Only the Student Platform backend (gitops/resources/student-platform/api.yaml, label app=api).
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: student-platform
+      podSelector:
+        matchLabels:
+          app: api
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-database-ingress
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: agent-control-plane
+      acp-role: postgres
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchExpressions:
+        - key: acp-role
+          operator: In
+          values:
+          - api
+          - worker
+          - migration
+    ports:
+    - protocol: TCP
+      port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-database-egress
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector:
+    matchExpressions:
+    - key: acp-role
+      operator: In
+      values:
+      - api
+      - worker
+      - migration
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/part-of: agent-control-plane
+          acp-role: postgres
+    ports:
+    - protocol: TCP
+      port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-prometheus-egress
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: agent-control-plane
+      acp-role: worker
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    # Labels of the prometheus-community/prometheus server pod; confirm on k8s-cp-01 with
+    #   kubectl -n monitoring get pods --show-labels | grep prometheus-server
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: prometheus
+          app.kubernetes.io/component: server
+    ports:
+    - protocol: TCP
+      port: 9090
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acp-model-egress
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: agent-control-plane
+      acp-role: worker
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    # ONE approved inference endpoint, as a single host (/32). Value comes from the instructor.
+    - ipBlock:
+        cidr: REPLACE_MODEL_ENDPOINT_IP/32
+    ports:
+    - protocol: TCP
+      port: 0   # REPLACE_MODEL_ENDPOINT_PORT (0 is deliberately invalid until set)
