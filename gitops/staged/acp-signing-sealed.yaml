@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: acp-signing
+  namespace: student-platform
+spec:
+  encryptedData:
+    private.pem: AgCGQHtLlQX84VjihK8Yp+3oJ0evy7Rnlds0HX9bv2WPpkwWoG7kWR/KIemtGeGTY1VoyFAwj+A97lAJqvAj2Hc9n+dd1OEmEQ3rZAPk7xKVzvpa3BNg1z1jKrEK9JngjdXBuil/X+kKWUBRZi2LrXu+Ul2njaWddd+p//FJIhHcR4N+RlhqG89BBowadyBZ03PvOB6bZt8iZnGHFUUoAmvzin8ks2XQh9iIzb+CKU3NQlta/EGjOMWEH9ZPPjuYB3FKtDq74PgRiV1uJs/Poe7loIYjjg7F8v6XiYwGcpyVFPRNvBktXopqriLDVZck0btRdbEtYqqQCHuMZBV1tAuxsCTpbHjfgW8MvL/Iq7Qu/kj7/fXarGFrxZ6d3tOtpZWSSl/HS2b4KFzs4Ube8V7Wa6gns+V7/pAjLe9knxs0a1yQK+PhxvPz+RmD082KVpNQoOg6zMRIKfLjOusd5bWIF6i1xXpObHphrrHpwoHUtrL+/1OiwWQQicDe6mmJ5fxeISI6zxEWlRwjL+a8rcK94dONfnMBByUmw+JQMJRCNSxjkL0Gt5IdupwgVUAgggfWo+siAFTsMKRGkidOp8IyVVTaDiz8voEQUd+2lOnUEnV3uljBN1xLOJVQ8tcNs2DA7SlDZGOOsSdz8lRKD4MvK+LmuNoYbdRGkPEh/Q4gQJhINd30G47sfAbQ1flyWQgpSkt+XLru4glSMJKS05A8Q9cRup/GpQmpShmpS3Z4/WQFNBfCEYxTRDUo8BGUU5z57a4eP41Pd6GSBD7v+eOM1kr7UzBybTdS1eoq+ASgRtbXVWvrPVyD6A/6wfJ6uNRdyVM2VT5Kow3tKkdmNdIS22QpphtRUg==
+  template:
+    metadata:
+      name: acp-signing
+      namespace: student-platform
+    type: Opaque

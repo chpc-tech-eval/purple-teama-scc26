@@ -1,0 +1,16 @@
+# Non-secret ACP configuration. Adapted from the upstream reference.
+# ACP_MODEL and ACP_MODEL_BASE_URL come from the instructor (approved logical ID; base URL incl. /v1).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: acp-config
+  annotations:
+    argocd.argoproj.io/sync-wave: '-2'
+data:
+  # Must equal the `tenant` claim the Student Platform signs into its assertion.
+  ACP_TENANT_ID: purple-teama
+  ACP_PROMETHEUS_URL: http://prometheus-server.monitoring.svc.cluster.local
+  ACP_MODEL: REPLACE_MODEL_LOGICAL_ID
+  ACP_MODEL_BASE_URL: REPLACE_MODEL_BASE_URL
+  ACP_RUN_TIMEOUT_SECONDS: '180'
+  HERMES_HOME: /var/lib/hermes/admin-readonly
