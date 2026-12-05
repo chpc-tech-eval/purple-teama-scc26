@@ -1,0 +1,80 @@
+RUN-001 DRY-RUN RESULTS  (practice run, NOT the instructor scenario)
+=====================================================================
+
+WHAT WE DID
+  5 failed SSH logins with a nonexistent user (scc26-dryrun)
+  Source: k8s-cp-01 (10.20.20.11)  ->  Target: edge-01 (10.20.10.10)
+  Own team hosts only. No peer range, no external targets.
+
+TIMES (all UTC)
+  baseline_start   12:42:11
+  scenario_start   12:47:00   (timestamp noted before running the loop)
+  first attempt    12:47:07   (first sshd log line)
+  last attempt     12:47:20
+  scenario_end     12:47:23
+  Drill duration   23 s
+
+TIMELINE
+  UTC          Source           Event
+  12:47:07     sshd             Attempt 1: invalid user from 10.20.20.11
+  12:47:08.2   Wazuh            Rule 5710 fired (level 5)
+  12:47:11     sshd             Attempt 2
+  12:47:12.2   Wazuh            Rule 5710 fired
+  12:47:14     sshd             Attempt 3
+  12:47:16.2   Wazuh            Rule 5710 fired
+  12:47:17     sshd             Attempt 4
+  12:47:18.2   Wazuh            Rule 5710 fired
+  12:47:20     sshd             Attempt 5
+  12:47:22.2   Wazuh            Rule 5710 fired
+  (Suricata events: see section below)
+
+METRICS
+  T_detect  (from scenario_start 12:47:00)  = 8.2 s
+              This includes ~7 s between the date command and the first
+              login attempt, so it overstates real detection speed.
+  T_detect  (from first attempt 12:47:07)   = ~1.2 s   <- use this one
+              sshd log has 1-second resolution, so read it as "1-2 s".
+  Per-attempt delay, log line -> Wazuh alert: 1.2 s, 1.2 s, 2.2 s, 1.2 s, 2.2 s
+  T_identify = n/a. We ran the drill ourselves, so the interpretation was
+               known in advance. Rule 5710's description matches the activity.
+  T_contain  = n/a (not exercised)
+  T_recover  = n/a (not exercised)
+
+DETECTION RESULTS
+  Wazuh:      5 attempts -> 5 alerts (rule 5710, "non-existent user")
+              Detection rate 5/5. No false negatives. No false positives.
+              MITRE tags: T1110.001 Password Guessing, T1021.004 SSH
+  Suricata:   PENDING. suricata-clean.json has not been read yet.
+              Fill in from the file (see "TO FILL IN" below).
+  Prometheus: not collected for this run.
+
+FINDINGS / LIMITATIONS
+  1. Suricata was logging nothing until the fix in PR #9 (root-owned log
+     files, Permission denied). Evidence only exists after that fix.
+  2. Wazuh only raised the low-level rule 5710 five times. No higher-level
+     "repeated failures" correlation alert appeared. Expected at only 5 tries.
+  3. Wazuh 'firedtimes' is a running counter across runs (this run = 11-15).
+     Do not read it as attempts-in-this-run.
+  4. Timezones differ between sources:
+       /var/log/secure and Wazuh top-level timestamp = UTC+2
+       Wazuh full_log field = UTC
+     Normalise everything to UTC before building any timeline.
+  5. Baseline was only ~4 min 49 s of waiting. Week 5 asks for 10-15 min of
+     captured normal telemetry. No baseline data was exported.
+  6. Earlier runs (12:10Z and 12:37Z) exist in the raw logs. They are NOT part
+     of this result. Only 12:47:00-12:47:23Z counts.
+  7. Suricata flagged "ET INFO Server Responded with Vulnerable OpenSSH
+     Version (CVE-2024-6409)" in an earlier run (12:37Z). It is about
+     edge-01's OpenSSH version, not about the failed logins.
+     Check whether it also appears at 12:47Z.
+
+TO FILL IN (Suricata, run on WORKSTATION in the evidence folder)
+  wc -l suricata-clean.json
+  grep -c '"event_type":"alert"' suricata-clean.json
+  grep -o '"timestamp":"[^"]*"' suricata-clean.json | head -n 3
+  Then record: number of events, number of alerts, first event time.
+
+STILL BLOCKED FOR THE REAL WEEK 5
+  - Instructor scenario ID, role and scope
+  - Week 4 accepted (Git SHA, image digests, ACP/Hermes task IDs)
+  - Prometheus evidence and a proper 10-15 min baseline

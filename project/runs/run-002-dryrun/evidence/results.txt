@@ -1,0 +1,86 @@
+RUN-002 DRY-RUN RESULTS  (practice run, NOT the instructor scenario)
+=====================================================================
+
+WHAT WE DID
+  10 SSH attempts, k8s-cp-01 (10.20.20.11) -> edge-01 (10.20.10.10)
+	7 BAD  : nonexistent user scc26-dryrun, no valid key
+	3 GOOD : key login as scc26-good (attempts 3, 6, 9)
+  Own team hosts only. Ground truth recorded by the script (truth.txt).
+
+TIMES (UTC)
+  baseline_start   2026-12-05T10:18:14Z
+  scenario_start   2026-12-05T10:23:14Z   (first attempt started at the same second)
+  scenario_end     2026-12-05T10:23:56Z
+  Baseline length  5 min (course asks for 10-15)
+  Drill length     42 s
+
+HEADLINE RESULTS
+  Bad attempts alerted (rule 5710, level 5) : 7 of 7
+  False negatives                           : 0
+  False positives (attack-level alerts on good logins) : 0
+  Good logins -> level-3 info events only (rule 5715 "authentication success")
+  Suricata saw all 10 SSH connections       : 10 of 10
+  T_detect = 1.8 s  (first Wazuh alert 10:23:15.755 minus scenario_start 10:23:14)
+
+PER-ATTEMPT TABLE (UTC, seconds past 10:23:00)
+  #   type  attempt  Suricata ssh  Wazuh rule  Wazuh alert  delay
+  1   bad   14       14.4          5710 L5     15.8         1.8 s
+  2   bad   18       18.8          5710 L5     19.8         1.8 s
+  3   good  22       22.9          5715 L3     23.8         1.8 s
+  4   bad   27       27.4          5710 L5     27.8         0.8 s
+  5   bad   31       31.5          5710 L5     31.8         0.8 s
+  6   good  35       35.6          5715 L3     35.8         0.8 s
+  7   bad   40       40.0          5710 L5     41.8         1.8 s
+  8   bad   44       44.2          5710 L5     45.8         1.8 s
+  9   good  48       48.3          5715 L3     49.8         1.8 s
+  10  bad   52       52.8          5710 L5     53.8         1.8 s
+  "attempt" times are whole seconds (the script truncates), so the true delay
+  is up to 1 s smaller than the "delay" column.
+
+DETECTION DELAY, TWO WAYS
+  Attempt start -> Wazuh alert (bad attempts): 0.8 to 1.8 s, upper bound.
+  Suricata connection event -> Wazuh alert (bad attempts, both logged on
+  edge-01, so no clock difference): mean 1.05 s, range 0.28 to 1.72 s.
+
+CONFUSION TABLE (attack-level alert = rule 5710)
+						attack alert   no attack alert
+  actual BAD  (7)            7               0
+  actual GOOD (3)            0               3
+  Sample is tiny (n = 10). Do not claim a general detection rate.
+
+WHAT EACH SOURCE TOLD US
+  sshd/Wazuh : the OUTCOME (invalid user vs authentication success).
+  Suricata   : the CONNECTION (10 ssh events, one per attempt). SSH is
+			   encrypted, so it cannot tell a good login from a bad one.
+  Suricata -> Wazuh: 20 Wazuh events (rule 86601) are Suricata alerts, so
+			   the network-to-host chain is working.
+
+SURICATA ALERT: DO NOT OVERSELL
+  "ET INFO Server Responded with Vulnerable OpenSSH Version (CVE-2024-6409)"
+  fired 20 times (twice per connection), on good and bad logins alike.
+  It is about edge-01's OpenSSH version, not about the failed logins.
+  It is informational and does not discriminate attacks. Rocky often
+  backports fixes without changing the version, so it may be a false
+  positive. Not verified.
+
+METRICS
+  T_detect   1.8 s
+  T_identify n/a  (self-run drill, interpretation known in advance)
+  T_contain  n/a  (not exercised)
+  T_recover  n/a  (not exercised)
+
+LIMITATIONS
+  1. Practice run on own hosts, not the instructor scenario.
+  2. Baseline 5 min, not 10-15. No Prometheus data collected.
+  3. n = 10 attempts, one scenario, one source host.
+  4. Only the "nonexistent user" case was tested. A real username with a
+	 wrong key/password uses different Wazuh rules and was NOT tested, so
+	 a false negative there is still possible.
+  5. No higher-level Wazuh brute-force correlation alert appeared. Not
+	 investigated (may need more attempts).
+  6. Containment and recovery not exercised.
+  7. ACP/Hermes explanation pending (Week 4 not accepted).
+
+EVIDENCE FILES
+  project/runs/run-002-dryrun/evidence/: sshd.txt, wazuh.json,
+  suricata.json, truth.txt, times.txt
