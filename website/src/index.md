@@ -4,178 +4,75 @@ hide:
   - navigation
 ---
 
-<div class="tx-hero" markdown>
-  <div class="tx-hero__eyebrow">PURPLE TEAM A · SCC26 NATIONALS</div>
-  <h1>A security range you can <em>rebuild from Git</em></h1>
-  <p class="tx-hero__sub">
-    Five nodes on an OpenStack cloud, one public port, and every layer declared in one repository.
-    We tested whether host and network evidence of the same activity can be reconstructed on a
-    single timeline from retained files alone.
-  </p>
-  <div class="tx-hero__badges">
-    <span class="tx-status"><span class="tx-status__dot"></span>5 NODES · OPENSTACK</span>
-    <span class="tx-status">TERRAFORM · ANSIBLE</span>
-    <span class="tx-status">KUBERNETES · ARGO CD</span>
-    <span class="tx-status">WAZUH · SURICATA</span>
-  </div>
-  <div class="tx-hero__actions">
-    <a class="tx-btn tx-btn--primary" href="handover/">Start here</a>
-    <a class="tx-btn tx-btn--secondary" href="paper/">Read the paper</a>
-    <a class="tx-btn tx-btn--secondary" href="https://github.com/chpc-tech-eval/purple-teama-scc26">GitHub ↗</a>
-  </div>
+<div class="home" markdown>
+
+<div class="home__top">
+<h1>A five-node security range, rebuilt from Git</h1>
+<div>
+<p class="home__say">Purple Team A, SCC26. We asked whether host and network evidence of the same activity can be put back on one timeline using only the files we kept.</p>
+<a class="btn btn--solid" href="handover/">Start with the handover</a><a class="btn" href="paper/">Read the paper</a>
+</div>
 </div>
 
-<div class="tx-divider">
-  <div class="tx-divider__line"></div>
-  <div class="tx-divider__label">Measured result</div>
-  <div class="tx-divider__line"></div>
+<figure class="plate">
+<div class="plate__scroll">
+--8<-- "score-run002.svg"
+</div>
+<figcaption>
+<p>Ten SSH logins from our second rehearsal, drawn from the three records we kept. Each stroke is one login, running from what the script did, through the connection the network sensor saw, to the event the host sensor raised. The lean of a stroke is the delay. All seven failed logins end in an alert and the three legitimate ones do not. <a href="results/">How to read this, and what it does not prove</a></p>
+<ul class="key">
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><rect class="score__solid" x="2" y="2" width="12" height="12"/></svg>failed login</li>
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="score__open" cx="8" cy="8" r="6"/></svg>legitimate login, or its success event</li>
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><line class="score__net" x1="8" y1="1" x2="8" y2="15"/></svg>connection seen by Suricata</li>
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="score__solid" d="M8 1 15 14H1Z"/></svg>Wazuh attack alert</li>
+</ul>
+</figcaption>
+</figure>
+
+## The range
+
+<div class="cores">
+<div class="cores__node"><div class="cores__cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="cores__name">edge-01</span><span class="cores__role">The only public address. VPN, firewall, DNS, Wazuh manager, Suricata</span></div>
+<div class="cores__node"><div class="cores__cells" aria-hidden="true"><i></i><i></i></div><span class="cores__name">api-lb-01</span><span class="cores__role">HAProxy in front of the Kubernetes API</span></div>
+<div class="cores__node"><div class="cores__cells" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="cores__name">k8s-cp-01</span><span class="cores__role">Control plane. The only place kubectl runs</span></div>
+<div class="cores__node"><div class="cores__cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="cores__name">k8s-worker-01</span><span class="cores__role">Worker</span></div>
+<div class="cores__node"><div class="cores__cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="cores__name">k8s-worker-02</span><span class="cores__role">Worker</span></div>
+<div class="cores__node cores__node--free"><div class="cores__cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="cores__name">unallocated</span><span class="cores__role">Left in the project quota</span></div>
 </div>
 
-<div class="tx-grid tx-grid--3">
-  <div class="tx-card tx-stat">
-    <div class="tx-card__label">Failed logins detected</div>
-    <div class="tx-stat__value">12<small>of 12</small></div>
-    <p>Every scripted login with a non-existent user raised a Wazuh alert, across two rehearsal runs.</p>
-  </div>
-  <div class="tx-card tx-stat">
-    <div class="tx-card__label">False alarms</div>
-    <div class="tx-stat__value">0<small>of 3</small></div>
-    <p>None of the three legitimate logins raised the attack alert.</p>
-  </div>
-  <div class="tx-card tx-stat">
-    <div class="tx-card__label">Network event to host alert</div>
-    <div class="tx-stat__value">1.1<small>s mean</small></div>
-    <p>Delay from the Suricata connection event to the matching Wazuh alert.</p>
-  </div>
-</div>
+One square is one vCPU. 28 of the project's 50 are in use, with 56 of 100 GB of memory, on the
+Sebowa OpenStack cloud. Terraform owns the cloud layer, Ansible the hosts, Argo CD the cluster.
+[Architecture](architecture/index.md)
 
-These come from two small team rehearsals, not an assigned scenario. What they do and do not
-show is set out on the [results page](results/index.md) and in the [paper](paper.md).
+<p class="stackline">OpenStack, Terraform, Ansible, Rocky Linux, WireGuard, kubeadm, Cilium, Argo CD, Sealed Secrets, Cinder CSI, Traefik, Prometheus, Grafana, Wazuh, Suricata, PostgreSQL.</p>
 
-<div class="tx-divider">
-  <div class="tx-divider__line"></div>
-  <div class="tx-divider__label">For judges</div>
-  <div class="tx-divider__line"></div>
-</div>
+## Where to look, by judging criterion
 
-<div class="tx-grid tx-grid--3">
-  <a class="tx-card" href="paper/">
-    <div class="tx-card__label">01 · Presentation and communication</div>
-    <h3>Paper and poster</h3>
-    <p>The technical paper and the poster, readable in the browser.</p>
-    <span class="tx-card__link">Open →</span>
-  </a>
-  <a class="tx-card" href="handover/">
-    <div class="tx-card__label">02 · Repository and documentation</div>
-    <h3>Handover</h3>
-    <p>Seven questions a newcomer should be able to answer from the repository alone.</p>
-    <span class="tx-card__link">Open →</span>
-  </a>
-  <a class="tx-card" href="architecture/">
-    <div class="tx-card__label">03 · Infrastructure and architecture</div>
-    <h3>Architecture</h3>
-    <p>Networks, nodes, trust boundary, and which tool owns which layer.</p>
-    <span class="tx-card__link">Open →</span>
-  </a>
-  <a class="tx-card" href="results/">
-    <div class="tx-card__label">04 · Technical achievement</div>
-    <h3>Results</h3>
-    <p>Detection against recorded ground truth, with a timeline generated from the evidence.</p>
-    <span class="tx-card__link">Open →</span>
-  </a>
-  <a class="tx-card" href="evidence/week6-rebuild-runbook/">
-    <div class="tx-card__label">05 · Reporting and reproducibility</div>
-    <h3>Rebuild runbook</h3>
-    <p>How the range is rebuilt, what was rebuilt once already, and what was not.</p>
-    <span class="tx-card__link">Open →</span>
-  </a>
-  <a class="tx-card" href="handover/known-limitations/">
-    <div class="tx-card__label">06 · Technical ownership</div>
-    <h3>Known limitations</h3>
-    <p>What failed or is incomplete, stated plainly, with every manual step we found.</p>
-    <span class="tx-card__link">Open →</span>
-  </a>
-</div>
+<table class="ruled">
+<tr><td class="ruled__dim">Presentation and communication</td><td class="ruled__lead"><a href="paper/">Paper and poster</a></td><td>The technical paper in the browser, and the poster once it is added</td></tr>
+<tr><td class="ruled__dim">Repository and documentation</td><td class="ruled__lead"><a href="handover/">Handover</a></td><td>Seven questions a newcomer can answer from the repository alone</td></tr>
+<tr><td class="ruled__dim">Infrastructure and architecture</td><td class="ruled__lead"><a href="architecture/">Architecture</a></td><td>Networks, nodes, the trust boundary, and which tool owns which layer</td></tr>
+<tr><td class="ruled__dim">Technical achievement</td><td class="ruled__lead"><a href="results/">Results</a></td><td>Detection against recorded ground truth, both rehearsal runs</td></tr>
+<tr><td class="ruled__dim">Reporting and reproducibility</td><td class="ruled__lead"><a href="evidence/week6-rebuild-runbook/">Rebuild runbook</a></td><td>How the range is rebuilt, what was rebuilt once, and what was not</td></tr>
+<tr><td class="ruled__dim">Teamwork and ownership</td><td class="ruled__lead"><a href="handover/known-limitations/">Known limitations</a></td><td>What failed or is unfinished, and every manual step we found</td></tr>
+</table>
 
-<div class="tx-divider">
-  <div class="tx-divider__line"></div>
-  <div class="tx-divider__label">Week by week</div>
-  <div class="tx-divider__line"></div>
-</div>
+## Seven weeks
 
-<div class="tx-grid tx-grid--4">
-  <a class="tx-card" href="evidence/week1/">
-    <span class="tx-state tx-state--done">Complete</span>
-    <div class="tx-card__label">Week 1</div>
-    <h3>Cloud foundation</h3>
-    <p>OpenStack through Terraform, hosts through Ansible, one WireGuard entry point.</p>
-    <span class="tx-card__link">Evidence →</span>
-  </a>
-  <a class="tx-card" href="evidence/week2/">
-    <span class="tx-state tx-state--done">Deployed</span>
-    <div class="tx-card__label">Week 2</div>
-    <h3>Kubernetes and GitOps</h3>
-    <p>kubeadm, Cilium, Argo CD, Sealed Secrets, Cinder storage and ingress.</p>
-    <span class="tx-card__link">Evidence →</span>
-  </a>
-  <a class="tx-card" href="evidence/week3/">
-    <span class="tx-state tx-state--done">Deployed</span>
-    <div class="tx-card__label">Week 3</div>
-    <h3>Telemetry and platform</h3>
-    <p>Prometheus, Grafana, Wazuh, Suricata and the Student Project Platform.</p>
-    <span class="tx-card__link">Evidence →</span>
-  </a>
-  <a class="tx-card" href="evidence/week4/">
-    <span class="tx-state tx-state--open">Staged</span>
-    <div class="tx-card__label">Week 4</div>
-    <h3>Agent Control Plane</h3>
-    <p>Manifests, policies and sealed secrets are in Git. Approved images and endpoint were not issued.</p>
-    <span class="tx-card__link">Evidence →</span>
-  </a>
-  <a class="tx-card" href="results/">
-    <span class="tx-state tx-state--partial">Rehearsals only</span>
-    <div class="tx-card__label">Week 5</div>
-    <h3>Detection and forensics</h3>
-    <p>Two scripted runs with recorded ground truth. No assigned scenario was run.</p>
-    <span class="tx-card__link">Results →</span>
-  </a>
-  <a class="tx-card" href="evidence/week6-status/">
-    <span class="tx-state tx-state--partial">Partly done</span>
-    <div class="tx-card__label">Week 6</div>
-    <h3>Reproducibility</h3>
-    <p>Baseline frozen, runbook written, paper done. The full teardown was not run.</p>
-    <span class="tx-card__link">Status →</span>
-  </a>
-  <a class="tx-card" href="evidence/week7/">
-    <span class="tx-state tx-state--done">Written</span>
-    <div class="tx-card__label">Week 7</div>
-    <h3>Handover and release</h3>
-    <p>Handover, release notes, limitations and a CI check on the GitOps tree.</p>
-    <span class="tx-card__link">Evidence →</span>
-  </a>
-</div>
+<table class="ruled">
+<tr><td class="ruled__n">1</td><td class="ruled__lead"><a href="evidence/week1/">Cloud foundation</a></td><td><span class="state state--done">Completed</span></td><td>OpenStack through Terraform, hosts through Ansible, one WireGuard entry point</td></tr>
+<tr><td class="ruled__n">2</td><td class="ruled__lead"><a href="evidence/week2/">Kubernetes and GitOps</a></td><td><span class="state state--done">Completed</span></td><td>kubeadm, Cilium, Argo CD, Sealed Secrets, Cinder storage, ingress</td></tr>
+<tr><td class="ruled__n">3</td><td class="ruled__lead"><a href="evidence/week3/">Telemetry and platform</a></td><td><span class="state state--done">Completed</span></td><td>Prometheus, Grafana, Wazuh, Suricata, Student Project Platform</td></tr>
+<tr><td class="ruled__n">4</td><td class="ruled__lead"><a href="evidence/week4/">Agent Control Plane</a></td><td><span class="state">Pending</span></td><td>Staged in Git, not deployed. Approved images and endpoint were not issued</td></tr>
+<tr><td class="ruled__n">5</td><td class="ruled__lead"><a href="results/">Detection and forensics</a></td><td><span class="state state--partial">Partial</span></td><td>Two rehearsals with ground truth. No assigned scenario was run</td></tr>
+<tr><td class="ruled__n">6</td><td class="ruled__lead"><a href="evidence/week6-status/">Reproducibility</a></td><td><span class="state state--partial">Partial</span></td><td>Baseline frozen, runbook and paper written. Full rebuild not executed</td></tr>
+<tr><td class="ruled__n">7</td><td class="ruled__lead"><a href="evidence/week7/">Handover and release</a></td><td><span class="state state--done">Completed</span></td><td>Handover, release notes, limitations, a CI check on the GitOps tree</td></tr>
+</table>
 
-<div class="tx-divider">
-  <div class="tx-divider__line"></div>
-  <div class="tx-divider__label">Team</div>
-  <div class="tx-divider__line"></div>
-</div>
+## Team
 
-<div class="tx-team">
-  <div class="tx-member">
-    <div class="tx-member__name">Ayush Beekum</div>
-    <div class="tx-member__role">Purple Team A</div>
-  </div>
-  <div class="tx-member">
-    <div class="tx-member__name">Shavir Vallabh</div>
-    <div class="tx-member__role">Purple Team A</div>
-  </div>
-  <div class="tx-member">
-    <div class="tx-member__name">Diya Narotam</div>
-    <div class="tx-member__role">Purple Team A</div>
-  </div>
-  <div class="tx-member">
-    <div class="tx-member__name">Tafara Katsande</div>
-    <div class="tx-member__role">Purple Team A</div>
-  </div>
+<p class="names">Ayush Beekum, Shavir Vallabh, Diya Narotam, Tafara Katsande</p>
+
+Source and history: [chpc-tech-eval/purple-teama-scc26](https://github.com/chpc-tech-eval/purple-teama-scc26)
+
 </div>

@@ -10,8 +10,8 @@ While copying, relative Markdown links are rewritten:
   * to another copied page          -> the page inside the site;
   * to an image or PDF in the repo  -> a copy under _repo/;
   * to anything else in the repo    -> the file or folder on GitHub (branch SITE_REF, default dev).
-GitHub alert blocks (> [!NOTE]) become admonitions. The Run 2 timeline is drawn as inline SVG
-from the retained evidence, so the figure on the site is generated, not pasted.
+GitHub alert blocks (> [!NOTE]) become admonitions. The Run 2 timeline and the home page
+plate are drawn as inline SVG from the retained evidence, so they are generated, not pasted.
 """
 import json
 import os
@@ -201,6 +201,78 @@ def timeline_svg() -> str:
     return "\n".join(p)
 
 
+def score_svg() -> str:
+    """The home page plate: Run 2 as a three-line score.
+
+    Top line: what the script did (filled square = failed login, open circle = legitimate login).
+    Middle: the connection as Suricata recorded it. Bottom: the Wazuh event (filled triangle =
+    attack alert, open circle = authentication success). One slanted stroke joins the three
+    records of each login, so its lean is the delay between them. A reading line crosses the
+    plate once and each mark is inked as the line reaches its timestamp.
+    """
+    evid = ROOT / "project/runs/run-002-dryrun/evidence"
+    if not (evid / "truth.txt").is_file():
+        return ""
+    t0 = datetime(2026, 12, 5, 10, 23, 0, tzinfo=timezone.utc)
+
+    def secs(stamp: str) -> float:
+        for fmt in ("%Y-%m-%dT%H:%M:%S.%f%z", "%Y-%m-%dT%H:%M:%S%z"):
+            try:
+                return (datetime.strptime(stamp.replace("Z", "+0000"), fmt) - t0).total_seconds()
+            except ValueError:
+                continue
+        raise ValueError(stamp)
+
+    def jsonl(name: str):
+        return [json.loads(row) for row in (evid / name).read_text().splitlines() if row.strip()]
+
+    truth = []
+    for row in (evid / "truth.txt").read_text().splitlines():
+        parts = row.split()
+        if parts:
+            truth.append((secs(parts[0]), dict(p.split("=") for p in parts[1:])["type"]))
+    ssh = sorted(secs(e["timestamp"]) for e in jsonl("suricata.json") if e["event_type"] == "ssh")
+    host = sorted((secs(e["timestamp"]), e["rule"]["id"]) for e in jsonl("wazuh.json")
+                  if e["rule"]["id"] in ("5710", "5715"))
+    if not (len(truth) == len(ssh) == len(host)):
+        return ""
+
+    first, lastsec, sweep = 11.0, 57.0, 10.0                 # seconds shown; sweep duration
+    width, height, left, right = 1200, 330, 96, 1176
+    x = lambda s: left + (s - first) / (lastsec - first) * (right - left)   # noqa: E731
+    delay = lambda s: f"{(s - first) / (lastsec - first) * sweep:.2f}s"      # noqa: E731
+    ya, yn, yh = 70, 165, 260
+    p = [f'<svg class="score" viewBox="0 0 {width} {height}" role="img" aria-labelledby="score-title score-desc">',
+         '<title id="score-title">Rehearsal run 2 as recorded by three sources</title>',
+         '<desc id="score-desc">Ten SSH logins. For each, a mark on the top line shows what was attempted, '
+         'a tick on the middle line shows the connection seen by Suricata, and a mark on the bottom line '
+         'shows the Wazuh event. All seven failed logins have an attack alert; the three legitimate logins do not.</desc>']
+    for y, label in ((ya, "attempt"), (yn, "network"), (yh, "host")):
+        p.append(f'<line class="score__rail" x1="{left}" y1="{y}" x2="{right}" y2="{y}"/>')
+        p.append(f'<text class="score__label" x="0" y="{y + 4}">{label}</text>')
+    for tick in range(15, 56, 5):
+        p.append(f'<line class="score__tick" x1="{x(tick):.1f}" y1="{yh + 34}" x2="{x(tick):.1f}" y2="{yh + 40}"/>')
+        if tick % 10 == 0:
+            p.append(f'<text class="score__time" x="{x(tick):.1f}" y="{yh + 56}" text-anchor="middle">10:23:{tick:02d}</text>')
+    for (ts, kind), tn, (th, rule) in zip(truth, ssh, host):
+        xa, xn, xh = x(ts), x(tn), x(th)
+        p.append(f'<g class="score__login" style="--d:{delay(ts)}">')
+        p.append(f'<polyline class="score__trace" points="{xa:.1f},{ya} {xn:.1f},{yn} {xh:.1f},{yh}"/>')
+        if kind == "bad":
+            p.append(f'<rect class="score__solid" x="{xa - 9:.1f}" y="{ya - 9}" width="18" height="18"/>')
+        else:
+            p.append(f'<circle class="score__open" cx="{xa:.1f}" cy="{ya}" r="9"/>')
+        p.append(f'<line class="score__net" x1="{xn:.1f}" y1="{yn - 16}" x2="{xn:.1f}" y2="{yn + 16}"/>')
+        if rule == "5710":
+            p.append(f'<path class="score__solid" d="M{xh:.1f} {yh - 12} L{xh - 11:.1f} {yh + 9} L{xh + 11:.1f} {yh + 9} Z"/>')
+        else:
+            p.append(f'<circle class="score__open" cx="{xh:.1f}" cy="{yh}" r="9"/>')
+        p.append("</g>")
+    p.append(f'<line class="score__reader" x1="{left}" y1="{ya - 34}" x2="{left}" y2="{yh + 28}" style="--travel:{right - left}px;--sweep:{sweep}s"/>')
+    p.append("</svg>")
+    return "\n".join(p)
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -221,6 +293,7 @@ def main() -> None:
     includes = OUT / "_includes"
     includes.mkdir(exist_ok=True)
     (includes / "timeline-run002.svg").write_text(timeline_svg())
+    (includes / "score-run002.svg").write_text(score_svg())
 
     paper = ROOT / "paper" / "paper.pdf"
     if paper.is_file():
@@ -230,7 +303,7 @@ def main() -> None:
              f'[`poster/`]({REPO_URL}/tree/{REF}/poster).')
     if posters:
         shutil.copyfile(posters[0], OUT / "assets" / "poster.pdf")
-        block = ('<a class="tx-btn tx-btn--primary" href="../assets/poster.pdf">Open the poster (PDF)</a>\n\n'
+        block = ('<a class="btn btn--solid" href="../assets/poster.pdf">Open the poster (PDF)</a>\n\n'
                  '<object class="tx-pdf" data="../assets/poster.pdf" type="application/pdf">'
                  '<p>Your browser cannot show the PDF inline. Use the button above.</p></object>')
     (includes / "poster.md").write_text(block + "\n")

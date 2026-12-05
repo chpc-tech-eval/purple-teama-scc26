@@ -1,7 +1,7 @@
 # Documentation site for judges and future contributors (GitHub Pages).
 # The page sources are assembled from files that already live in this repository:
 #   python3 website/build.py && mkdocs build --strict
-site_name: Purple Team A · SCC26
+site_name: Purple Team A, SCC26
 site_description: A five-node cloud security range declared in one Git repository, with host and network detection evidence reconstructed on a single timeline.
 site_url: https://chpc-tech-eval.github.io/purple-teama-scc26/
 repo_url: https://github.com/chpc-tech-eval/purple-teama-scc26
@@ -17,18 +17,20 @@ theme:
   logo: assets/logo.svg
   favicon: assets/favicon.svg
   palette:
-    - scheme: slate
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: custom
       accent: custom
       toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
-    - scheme: default
+        icon: material/circle-half-full
+        name: Switch to dark
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: custom
       accent: custom
       toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
+        icon: material/circle-half-full
+        name: Switch to light
   font: false
   features:
     - navigation.instant
@@ -49,9 +51,6 @@ theme:
 
 extra_css:
   - stylesheets/extra.css
-
-extra_javascript:
-  - javascripts/extra.js
 
 plugins:
   - search:
@@ -97,7 +96,7 @@ extra:
       name: GitHub repository
 
 copyright: >
-  &copy; 2026 Purple Team A &mdash; SCC26 Student Cluster Competition &middot; Centre for High Performance Computing
+  &copy; 2026 Purple Team A, SCC26 Student Cluster Competition, Centre for High Performance Computing
 
 nav:
   - Home: index.md
@@ -122,16 +121,16 @@ nav:
     - Rehearsal run 2: results/run-002-dryrun.md
   - Paper and poster: paper.md
   - Evidence:
-    - Week 1 · Foundation: evidence/week1.md
-    - Week 1 · Troubleshooting: evidence/week1-troubleshooting.md
-    - Week 2 · Kubernetes and GitOps: evidence/week2.md
-    - Week 3 · Telemetry and platform: evidence/week3.md
-    - Week 3 · Platform deployment: evidence/week3-platform.md
-    - Week 4 · Agent Control Plane: evidence/week4.md
-    - Week 6 · Frozen baseline: evidence/week6.md
-    - Week 6 · Status: evidence/week6-status.md
-    - Week 6 · Rebuild runbook: evidence/week6-rebuild-runbook.md
-    - Week 7 · Consolidation: evidence/week7.md
+    - Week 1, foundation: evidence/week1.md
+    - Week 1, troubleshooting: evidence/week1-troubleshooting.md
+    - Week 2, Kubernetes and GitOps: evidence/week2.md
+    - Week 3, telemetry and platform: evidence/week3.md
+    - Week 3, platform deployment: evidence/week3-platform.md
+    - Week 4, Agent Control Plane: evidence/week4.md
+    - Week 6, frozen baseline: evidence/week6.md
+    - Week 6, status: evidence/week6-status.md
+    - Week 6, rebuild runbook: evidence/week6-rebuild-runbook.md
+    - Week 7, consolidation: evidence/week7.md
   - Process:
     - Git workflow: process/contributing.md
     - Experiment provenance: process/provenance.md
