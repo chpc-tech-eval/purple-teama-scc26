@@ -34,5 +34,5 @@ procedure rather than to destroy it without the checklist complete.
 2. Run manifests for the two rehearsals are still marked `planned` and do not record the commit used.
 3. Several acceptance rows in `evidence/week2` and sections of `evidence/week3` are unfilled although the systems are deployed.
 4. The eight manual interventions in the runbook (hand-entered digests and registry credential, CA trust,
-   hostname resolution through the tunnel, missing inventory variable, unpinned kubelet patch level,
+   hostname resolution through the tunnel, missing inventory variable, an unexplained kubelet patch level,
    leftover connectivity-test pods, playbook order for Wazuh).
