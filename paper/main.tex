@@ -4,100 +4,355 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{cite}
 \usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
 
-\title{Reproducible Agent-Assisted Detection and Forensics in a Student Cloud Security Range}
+% Draft marker. Every \todo must be resolved (with retained evidence) before submission;
+% `grep -n '\\todo' paper/main.tex` must print nothing for the final paper.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\author{\IEEEauthorblockN{Student A, Student B, Student C, Student D}
-\IEEEauthorblockA{Centre for High Performance Computing / SCC26 Student Project\\
-South Africa\\
-\{student1, student2, student3, student4\}@example.invalid}
-\and
-\IEEEauthorblockN{Mentor Name}
-\IEEEauthorblockA{Mentor / Affiliation\\
-mentor@example.invalid}}
+\title{Reproducible Cross-Layer Detection Evidence in a Student Cloud Security Range}
+
+\author{\IEEEauthorblockN{Ayush Beekum, Shavir Vallabh, Diya Narotam, Tafara Katsande}
+\IEEEauthorblockA{Purple Team A, SCC26 Student Cluster Competition\\
+Centre for High Performance Computing (CHPC), South Africa}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% 100--150 words. State: problem/context; what you built/tested; method; one or two
-% evidence-backed findings; why the result matters. Do not put literature review here.
-This paper presents ...
+Small security ranges are easy to build and hard to trust: results cannot be checked unless
+the platform, the procedure and the evidence can all be recovered. We present a five-node
+range on an OpenStack cloud in which infrastructure, host configuration and Kubernetes
+workloads are held in one Git repository, and in which host and network telemetry are
+collected by Wazuh and Suricata behind a single WireGuard entry point. Two scripted
+rehearsal runs with recorded ground truth were used to test whether the evidence sources
+can be placed on one timeline. Across twelve failed logins, every attempt raised a host
+alert, with a mean delay of 1.1\,s after the corresponding network event; three legitimate
+logins raised none. The network sensor observed every connection but could not distinguish
+outcome. The planned agent-assisted explanation stage was not deployed and is not evaluated.
 \end{abstract}
 
 \begin{IEEEkeywords}
-OpenStack, Kubernetes, GitOps, reproducibility, % add 2--4 project-specific keywords
+OpenStack, Kubernetes, GitOps, reproducibility, intrusion detection, security telemetry, digital forensics, provenance
 \end{IEEEkeywords}
 
 \section{Introduction}
-% ~0.5 page.
-% 1) What problem are you studying?
-% 2) Why does it matter?
-% 3) What gap/question does this student project address?
-% 4) End with 2--4 concrete contributions, not promises.
+A security exercise produces claims: an event happened, a sensor saw it, an analyst
+interpreted it within some time. Those claims are only as good as the ability of a second
+person to recover the environment and the evidence behind them. Student ranges in particular
+are rebuilt often, shared between people and assembled under time pressure, which makes
+undocumented manual state the normal case rather than the exception.
+
+This project asks a narrow question: can a small range be built so that (i) the platform is
+recoverable from version control, and (ii) host-layer and network-layer evidence of the same
+activity can be reconstructed on a common timeline from retained files alone? A further
+question, whether an agent's written explanation of that evidence can be traced back to it,
+was planned but could not be tested.
+
+The contributions are:
+\begin{itemize}
+\item a five-node range on OpenStack whose cloud resources, host configuration and cluster
+      workloads are declared in a single repository, with one public port;
+\item a run procedure and manifest format that tie each observation to a commit, a time
+      window and recorded ground truth;
+\item measurements from two rehearsal runs showing which evidence source answers which
+      question, including a network alert that does not discriminate attacks;
+\item a record of what did not work: an agent stage that was staged but not deployed, and
+      the manual steps the automation still hides.
+\end{itemize}
 
 \section{System Architecture and Context}
-% ~0.5--0.7 page. Describe only the components needed to understand your experiment.
-% Include one readable architecture figure. Separate Sebowa OpenStack/Kubernetes from
-% externally allocated A100/H200 resources when applicable.
+% DRAFT from evidence/week1 (architecture.md, raw/06, raw/07, raw/10), evidence/week2,
+% evidence/week3 and the GitOps manifests at dev d8d9404. No private addresses are printed.
+The range is a five-node proof of concept on the Sebowa OpenStack cloud
+(Fig.~\ref{fig:architecture}). Terraform owns the cloud layer: two private networks, one
+router, two security groups, five Rocky Linux~9 instances with fixed addresses, and a single
+floating IP~\cite{terraform,openstack}. The instances use 28 of the project's 50 vCPUs and
+56 of 100\,GB of memory. Ansible owns operating-system convergence~\cite{ansible}.
+
+\textbf{Trust boundary.} The only public exposure is UDP port 51820 on \texttt{edge-01}, the
+WireGuard endpoint~\cite{wireguard}. A temporary bootstrap SSH rule for one /32 was removed
+through Terraform once the tunnel was proven, after which public SSH to the floating IP times
+out. A host firewall on \texttt{edge-01} (nftables, default drop) admits WireGuard and SSH
+from the three team ranges only. All administration therefore crosses the tunnel, and
+cluster administration is confined to \texttt{k8s-cp-01}: no Kubernetes credential is held on
+a workstation.
+
+\textbf{Platform.} \texttt{api-lb-01} runs HAProxy as the stable Kubernetes API endpoint in
+front of one control-plane node and two workers, bootstrapped with
+kubeadm~\cite{kubernetes} and networked by Cilium~\cite{cilium}. After bootstrap, Argo~CD
+reconciles the cluster from the \texttt{dev} branch of the team repository~\cite{argocd};
+credentials enter Git only as SealedSecrets~\cite{sealedsecrets}. Persistent volumes come
+from the OpenStack Cinder CSI driver, and ingress is served by Traefik with certificates from
+a team-internal CA, reachable only over the tunnel.
+
+\textbf{Evidence sources.} Three systems answer three different questions.
+Prometheus~\cite{prometheus} records platform behaviour. A Wazuh manager on
+\texttt{edge-01} receives host events from agents on the four private
+instances~\cite{wazuh}. Suricata on \texttt{edge-01} runs in detection-only mode on the
+path that all tunnelled traffic takes~\cite{suricata}. A small authenticated Student
+Project Platform (static frontend, API, PostgreSQL) is the user-facing entry point.
+
+\textbf{Agent path.}\label{sec:arch-agent} The design places an Agent Control Plane and a Hermes worker behind the
+platform, calling an approved remote inference endpoint on separately allocated GPU
+resources. At the time of writing this path is staged but not deployed: its manifests,
+network policies and sealed credentials are in the repository, but the approved container
+images and the model endpoint had not been issued to the team.
 
 \begin{figure}[t]
   \centering
-  % \includegraphics[width=\columnwidth]{figures/architecture.pdf}
-  \fbox{\parbox[c][30mm][c]{0.92\columnwidth}{\centering Replace with architecture figure}}
-  \caption{System architecture and experimental boundary.}
+  % Editable source: this TikZ picture (figure provenance: paper/figures/README.md).
+  % Inputs: evidence/week1/architecture.md, gitops/applications at dev d8d9404.
+  \resizebox{\columnwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\sffamily\footnotesize,
+      box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=8mm},
+      zone/.style={draw, dashed, rounded corners=3pt, inner sep=5pt},
+      lab/.style={font=\sffamily\scriptsize, align=center},
+      arr/.style={-{Stealth[length=2mm]}, semithick},
+      node distance=6mm and 5mm]
+    \node[box, minimum width=62mm] (ws) {Team workstations\\Git, Terraform, Ansible, kubeseal};
+    \node[box, below=9mm of ws, minimum width=62mm] (edge)
+      {\textbf{edge-01} (only public exposure)\\WireGuard, nftables, DNS, Wazuh manager, Suricata IDS};
+    \node[box, below=10mm of edge, xshift=-21mm, minimum width=19mm] (lb) {api-lb-01\\HAProxy};
+    \node[box, right=4mm of lb, minimum width=19mm] (cp) {k8s-cp-01\\control plane};
+    \node[box, right=4mm of cp, minimum width=19mm] (wk) {2 workers\\workloads};
+    \node[box, below=7mm of cp, minimum width=62mm] (apps)
+      {Argo CD, Sealed Secrets, Cinder CSI, Traefik\\Prometheus, Grafana, Student Project Platform};
+    \node[zone, fit=(lb)(cp)(wk)(apps), label={[lab, anchor=north west]south west:Kubernetes network (private)}] (k8s) {};
+    \node[zone, fit=(edge), label={[lab, anchor=south west]north west:Management network}] (mgmt) {};
+    \node[box, dashed, below=11mm of apps, minimum width=62mm] (gpu)
+      {Agent Control Plane, Hermes $\rightarrow$ approved remote inference\\(planned; not deployed at the frozen baseline)};
+    \draw[arr] (ws) -- node[lab, right] {WireGuard, UDP 51820} (edge);
+    \draw[arr] (edge) -- node[lab, right] {routed, team ranges only} (cp);
+    \draw[arr] (lb) -- (cp);
+    \draw[arr, dashed] (apps) -- (gpu);
+    \draw[arr, densely dotted] (wk.east) -- ++(7mm,0) |- node[lab, pos=0.25, right] {Wazuh\\agents} (edge.east);
+  \end{tikzpicture}}
+  \caption{Range architecture and trust boundary. Solid arrows are administrative and service
+  paths; the dotted arrow is host telemetry to the Wazuh manager; dashed elements are planned.}
   \label{fig:architecture}
 \end{figure}
 
 \section{Methodology}
-% ~0.7--1.0 page.
-% Define reproducible procedure, versions, resources, workload/scenario, variables,
-% controls, metrics and success/failure criteria. State what was held constant.
+% DRAFT. Sources: infrastructure/ansible/roles/*/defaults, gitops/applications,
+% evidence/week1..3, week5/README.md, project/runs/run-template/manifest.yaml.
+The range, the run procedure and the evidence contract are held constant; the scripted
+activity varies between runs.
 
 \subsection{Platform and Software Baseline}
-% Git SHA(s), immutable image digest(s), Kubernetes/OpenStack resources, relevant versions.
-
-\subsection{Experimental Procedure}
-% Exact experiment sequence and number of repeats where meaningful.
-
-\subsection{Metrics and Evidence}
-% Name metrics/log sources and how timestamps/results were correlated.
-
-\section{Results}
-% ~1--1.3 pages. Present measured observations before interpretation.
-% Use compact tables/plots. Do not report fake placeholders in the final paper.
+The baseline is the \texttt{dev} branch at commit \texttt{d8d9404}. Table~\ref{tab:baseline}
+lists the pinned versions, taken from the repository and from the images running at that
+commit. The two Student Project Platform images are deployed by digest
+(\texttt{sha256:c7b82033} and \texttt{sha256:9dbe747a}, truncated).
 
 \begin{table}[t]
 \centering
-\caption{Example result structure (replace with real measurements).}
-\label{tab:results}
-\begin{tabular}{lll}
+\caption{Software baseline at commit \texttt{d8d9404}.}
+\label{tab:baseline}
+\begin{tabular}{@{}ll@{}}
 \toprule
-Configuration & Metric & Measured value \\
+Component & Version \\
 \midrule
-A & metric-1 & TBD \\
-B & metric-1 & TBD \\
+Host OS & Rocky Linux 9 \\
+Terraform / OpenStack provider & 1.16.4 / 3.4.0 \\
+Ansible (core) & 2.21.4 \\
+containerd & 2.4.2 \\
+Kubernetes (kubeadm) & 1.36.4 \\
+Cilium & 1.20.1 \\
+Argo CD / Sealed Secrets & 3.5.7 / 0.39.1 \\
+cert-manager / Traefik & 1.20.2 / 3.7.9 \\
+Prometheus / Grafana & 3.15.0 / 12.3.1 \\
+Wazuh manager and agents & 4.14.10 \\
+Suricata & 7.0.17 \\
+PostgreSQL (platform) & 17.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\subsection{Experimental Procedure}
+Each run is described by a machine-readable manifest: scenario label, Git commit, authorised
+source and target (logical names only), UTC timestamps, expected and actual evidence,
+detection times and findings. The intended sequence is:
+\begin{enumerate}
+\item confirm the Wazuh agents are active and Suricata is running;
+\item capture a baseline of normal telemetry;
+\item record the UTC start and execute only the authorised activity;
+\item export bounded Wazuh, Suricata and host-log evidence for the run window;
+\item normalise all timestamps to UTC and merge the sources into one timeline;
+\item obtain an agent explanation of the curated evidence, then review and correct it;
+\item record false positives, false negatives and telemetry gaps, then reset.
+\end{enumerate}
+Step~6 was not performed (Section~\ref{sec:arch-agent}).
+
+Two rehearsal runs were executed by the team against its own hosts, from
+\texttt{k8s-cp-01} to \texttt{edge-01}. They are not instructor-assigned scenarios. Run~1
+(3~December) made five SSH login attempts with a non-existent user. Run~2 (5~December) made
+ten scripted attempts: seven with a non-existent user and three key-based logins to a
+temporary account, interleaved, with the script writing the expected and actual outcome of
+each attempt to a ground-truth file. The baseline period was about five minutes in both
+runs, shorter than the 10--15 minutes the procedure calls for.
+
+\subsection{Metrics and Evidence}
+Timing follows the programme definitions,
+\begin{align*}
+T_{\mathrm{detect}}   &= t_{\text{first detection}} - t_{\text{scenario start}},\\
+T_{\mathrm{identify}} &= t_{\text{correct interpretation}} - t_{\text{first detection}}.
+\end{align*}
+Because the team ran both sides of each rehearsal, the interpretation was known in advance
+and $T_{\mathrm{identify}}$ is not reported; containment and recovery were not exercised.
+Classification is reported against ground truth: an \emph{attack alert} is Wazuh rule 5710
+(login attempt with a non-existent user, level~5).
+
+Host evidence is the \texttt{sshd} log and the Wazuh alert stream; network evidence is the
+Suricata event log. A second, clock-independent delay is also reported: the interval from
+the Suricata \texttt{ssh} event for a connection to the Wazuh alert for the same attempt.
+Both are timestamped on \texttt{edge-01}, so this interval is unaffected by clock offset
+between hosts and by the one-second resolution of the attempt log. Sources differ in time
+zone (the host log and the Wazuh envelope use local time, UTC+2) and are normalised to UTC
+before comparison. Every figure in Section~\ref{sec:results} is recomputed from the retained
+evidence files under \texttt{project/runs/}.
+
+\section{Results}\label{sec:results}
+
+\subsection{Platform Acceptance}
+Terraform holds 27 state entries and reports no drift against the live cloud. A second run
+of each host playbook reports zero changes on all five hosts. The Cilium connectivity test
+passed 70 of 70 executed tests (68 skipped). The Wazuh manager lists four
+remote agents as active, one per private instance. From outside the tunnel, SSH to the
+floating IP times out.
+
+\subsection{Detection Against Ground Truth}
+Table~\ref{tab:results} summarises both runs. All twelve attempts with a non-existent user
+raised the attack alert, and none of the three legitimate logins did; those produced only
+level-3 informational events (rule 5715, authentication success). Suricata recorded exactly
+one \texttt{ssh} event per connection in both runs.
+
+\begin{table}[t]
+\centering
+\caption{Rehearsal runs: detection against recorded ground truth.}
+\label{tab:results}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Run 1 & Run 2 \\
+\midrule
+SSH attempts (bad / good) & 5 / 0 & 7 / 3 \\
+Attack alerts on bad attempts & 5 & 7 \\
+False negatives & 0 & 0 \\
+Attack alerts on good logins & -- & 0 \\
+Suricata \texttt{ssh} events & 5 & 10 \\
+Suricata alerts (one signature) & 10 & 20 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Delay, Suricata event to Wazuh alert (s)}} \\
+\quad mean & 1.27 & 1.05 \\
+\quad minimum / maximum & 0.40 / 2.05 & 0.28 / 1.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Run~2 the first attack alert was raised 1.8\,s after the recorded scenario start, which
+is $T_{\mathrm{detect}}$ for that run. In Run~1 the start time was noted by hand about seven
+seconds before the first attempt, giving 8.2\,s from the noted start and 1.2\,s from the
+first host log line. Over the twelve bad attempts in both runs the clock-independent delay
+has a mean of 1.14\,s.
+
+\subsection{Cross-Layer Timeline}
+Fig.~\ref{fig:timeline} places the three sources for Run~2 on one axis. Each attempt appears
+first as a Suricata connection event and then as a Wazuh event whose rule identifies the
+outcome. The Wazuh timestamps in this run fall on a two-second grid, so the measured delay
+depends on where in that cycle an attempt lands.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/timeline-run002.tex}
+  \caption{Run~2 on a common UTC axis. Ground truth: $\times$ failed attempt, $\circ$
+  legitimate login. Suricata: one \texttt{ssh} event per connection. Wazuh: filled triangle
+  rule 5710 (attack alert), open circle rule 5715 (authentication success).}
+  \label{fig:timeline}
+\end{figure}
+
+\subsection{What the Network Sensor Could and Could Not Say}
+Suricata's only alert in either run was an informational signature about the SSH server's
+version string. It fired twice per connection, on legitimate and failed logins alike:
+20 times for the 10 connections of Run~2. All 20 were forwarded to the Wazuh manager and
+appear there as rule 86601, which confirms the network-to-host forwarding path, but the
+alert carries no information about the outcome of a login.
+
+\subsection{Agent-Assisted Explanation}
+Not evaluated: no agent task was run, so no agent output exists to compare with the human
+timeline.
+
 \section{Discussion and Limitations}
-% Explain why results behaved as observed; relate to architecture/resource constraints;
-% discuss measurement uncertainty, failed tests, threats to validity and what cannot be
-% concluded from this small POC.
+The two layers answered different questions. The network sensor established that a
+connection occurred, when, and between which endpoints, for every attempt, but SSH is
+encrypted and the sensor cannot see whether authentication succeeded. The host layer
+established the outcome. Neither alone reconstructs the incident; joined on time and
+connection they do. The version-string alert is a useful caution: it is the only network
+alert present, it coincides with every attack, and it would coincide equally with normal
+administration. Whether it is even a true positive was not verified, since the distribution
+may carry the fix without changing the reported version.
+
+The two-second spacing of Wazuh timestamps suggests that the measured delay is dominated by
+periodic collection rather than by analysis, but this was inferred from one run and not
+confirmed against the agent configuration.
+
+These results are narrow. There are fifteen attempts, one source host, one target and one
+kind of failure. A valid username with a wrong credential triggers different rules and was
+not tested, so a false negative there remains possible. No higher-level correlation alert
+for repeated failures appeared, and why was not investigated. The team ran both sides, so
+nothing here measures how quickly an analyst would recognise unannounced activity. The
+baseline was short and no Prometheus data was exported for the run windows.
+
+Limits of the range itself also apply. It is a single-control-plane proof of concept and at
+build time all five instances shared one hypervisor. Suricata observes only traffic that
+crosses \texttt{edge-01}; traffic between cluster nodes is visible only through host
+telemetry. Wazuh alerts are read from the manager's log; no indexer or dashboard is
+deployed. Terraform state is held locally and shared out of band, without locking. Most
+significantly for the original aim, agent-assisted triage could not be evaluated at all.
 
 \section{Reproducibility}
-% Short but explicit: repository revision, image digests, protected inputs, rebuild test,
-% what was automated, what remained manual, and whether the key result was reproduced.
+All desired state is in one repository: Terraform modules, Ansible roles and playbooks,
+Argo~CD applications and manifests, the platform source, run manifests and evidence.
+Private inputs are kept outside Git and are limited to OpenStack credentials, the Terraform
+variable and state files, SSH and WireGuard keys, the Ansible inventory and the plaintext
+originals of sealed secrets. The timeline figure is generated by a script in the repository
+from the retained evidence of Run~2.
+
+One rebuild has taken place. During the first week the original environment was lost in a
+provider incident and the stack was recreated from Git on a different cloud project with
+only the private variable file changed; all playbooks then reported no changes on a second
+run. That rebuild covered the infrastructure layer only. A full teardown and rebuild of the
+finished range was planned, with a staged runbook and timing table in the repository, but
+was not executed before submission, so end-to-end rebuild time is not reported and the
+detection results have not been reproduced on a rebuilt range.
+
+Bringing a second workstation up to the team state exposed manual steps the automation does
+not cover: image digests and one registry credential were entered by hand (each was entered
+incorrectly once), the team CA must be exported and trusted on each workstation, and team
+hostnames are not resolved through the tunnel. A fresh cluster also generates a new sealing
+key, so sealed secrets must be re-sealed from their protected originals. Run~2 was executed at repository commit \texttt{de8ee1f}, as recorded in its results
+panel; the machine-readable manifests of both rehearsals have not yet been completed.
 
 \section{Conclusion and Future Work}
-% 1 short paragraph: answer the research question at the level supported by evidence.
-% Then name the most defensible next step(s), not a wishlist.
+A five-node range declared in one repository produced host and network evidence that could
+be joined on a single timeline from retained files, and in two small rehearsals the host
+layer classified fifteen scripted logins correctly while the network layer saw every
+connection without being able to classify any. The evidence supports the claim that the
+cross-layer path works and is recoverable; it does not support any general detection rate,
+and it says nothing about agent-assisted analysis. The next steps are, in order: deploy the
+staged agent path once approved images and an endpoint are available; run an assigned
+scenario with an analyst who does not know it in advance; and execute the documented
+teardown and rebuild, repeating Run~2 on the rebuilt range.
 
 \section*{Acknowledgment}
-% Acknowledge CHPC/NICIS/CSIR, mentors, infrastructure providers and collaborators as appropriate.
+The range runs on the Sebowa cloud of the Centre for High Performance Computing (CHPC).
+We thank the SCC26 organising committee and mentors.
+% Extend as appropriate (NICIS/CSIR, named mentors).
 
 % Project-specific minimum evidence ideas retained as author comments:
 % - At least one approved scenario producing both host and network evidence.
