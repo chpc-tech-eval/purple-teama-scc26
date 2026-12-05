@@ -1,0 +1,100 @@
+# Single-node Wazuh indexer (POC). Based on wazuh-kubernetes v4.14.10 with the local-env
+# resource sizing. Changes from upstream: replicas 1, Cinder storage class, 5Gi volume,
+# internal_users.yml mounted from a sealed secret (no default passwords in Git), and the
+# odd namespace field removed from the volume claim template. Upstream's PRIVILEGED sysctl
+# init container is deleted: the workers get vm.max_map_count=262144 from Ansible instead
+# (roles/kube_prereqs/defaults/main.yml), so no pod needs privileges.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wazuh-indexer
+  namespace: wazuh
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wazuh-indexer
+  serviceName: wazuh-indexer
+  template:
+    metadata:
+      labels:
+        app: wazuh-indexer
+    spec:
+      securityContext:
+        fsGroup: 1000
+      volumes:
+        - name: indexer-certs
+          secret:
+            secretName: indexer-certs
+            defaultMode: 0600
+        - name: indexer-conf
+          configMap:
+            name: indexer-conf
+            defaultMode: 0600
+        - name: indexer-users
+          secret:
+            secretName: indexer-users
+            defaultMode: 0600
+      initContainers:
+        - name: volume-mount-hack
+          image: busybox:1.36   # TODO pin by digest like the other platform images
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 100m, memory: 256Mi}
+          command: ["sh", "-c", "chown -R 1000:1000 /var/lib/wazuh-indexer"]
+          volumeMounts:
+            - name: wazuh-indexer
+              mountPath: /var/lib/wazuh-indexer
+      containers:
+        - name: wazuh-indexer
+          image: wazuh/wazuh-indexer:4.14.10
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "1", memory: 2Gi}
+          env:
+            - name: OPENSEARCH_JAVA_OPTS
+              value: "-Xms1g -Xmx1g -Dlog4j2.formatMsgNoLookups=true"
+            - name: CLUSTER_NAME
+              value: wazuh
+            - name: NETWORK_HOST
+              value: "0.0.0.0"
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: DISCOVERY_SERVICE
+              value: wazuh-indexer
+            - name: KUBERNETES_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: DISABLE_INSTALL_DEMO_CONFIG
+              value: "true"
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            capabilities:
+              add: ["SYS_CHROOT"]
+          ports:
+            - containerPort: 9200
+              name: indexer-rest
+            - containerPort: 9300
+              name: indexer-nodes
+          volumeMounts:
+            - {name: wazuh-indexer, mountPath: /var/lib/wazuh-indexer}
+            - {name: indexer-certs, mountPath: /usr/share/wazuh-indexer/config/certs/node-key.pem, subPath: node-key.pem, readOnly: true}
+            - {name: indexer-certs, mountPath: /usr/share/wazuh-indexer/config/certs/node.pem, subPath: node.pem, readOnly: true}
+            - {name: indexer-certs, mountPath: /usr/share/wazuh-indexer/config/certs/root-ca.pem, subPath: root-ca.pem, readOnly: true}
+            - {name: indexer-certs, mountPath: /usr/share/wazuh-indexer/config/certs/admin.pem, subPath: admin.pem, readOnly: true}
+            - {name: indexer-certs, mountPath: /usr/share/wazuh-indexer/config/certs/admin-key.pem, subPath: admin-key.pem, readOnly: true}
+            - {name: indexer-conf, mountPath: /usr/share/wazuh-indexer/config/opensearch.yml, subPath: opensearch.yml, readOnly: true}
+            - {name: indexer-users, mountPath: /usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml, subPath: internal_users.yml, readOnly: true}
+  volumeClaimTemplates:
+    - metadata:
+        name: wazuh-indexer
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: cinder-default
+        resources:
+          requests:
+            storage: 5Gi

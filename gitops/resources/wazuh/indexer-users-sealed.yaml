@@ -1,0 +1,16 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+  name: indexer-users
+  namespace: wazuh
+spec:
+  encryptedData:
+    internal_users.yml: AgCL0jEozcANGa9S4pJFjbrzXlJdzFrBWOFZ+7OK+zc1PPpUs5KNh26BFwluK/6C1ElN821bFxVxm2c9xkgc9BK9UMxigBINy+h1vbGzOKG0K2ahzcY4pT/snNe+xUNQFCayk5Y/tEZc0pz0CxD6SK+Hm3QnKXGAhuvnLRqIYM+te2zQOiFW/LwkjxJFIXrn7WT2Oo0l4fQGZmLUy2k9rDCOjNBu+LHsB5S8HIY7L86K7Rf1y463V0IA4kwWmQSNpzlyUnUcQUyYvr3Oa9aW0QncrHebhlPBfAxykQYsomaAiwdIzXyIeqroaHSqhgRaPbIRo5FylwDpbGFqZc35sT2jw611ZSoB3aUXO6Zzs6ILkjDkyrVlPkNXi3jmGo7AMD0TIIhBb8m3T9lI7LIUU787zhaD2viOUjlEoMFtYdyVv+HfVZi1EjLjXIfqzcd45HColNAc0E/EjKrltSOHgaA6+sMisZ3SfE+FjIUVrBaoMAmiMid1bBIStnekTodqso2JrmilBy5eF5xdr63ws1/wZuAyzASaqIQwX60xJ3DTWq5n8gMY9x7CKWiKHbSfV7O9d083d3ujRR1YrQmF6NW/8eRnJy0asCtOrKUs06Wd7SK0zOHtzYbsf1bUL7hSrVicIUiMKxdkQo1b0LnXrkG8eB9jxZZ4NybEsXbc5a9cEjCtFhswpIoi1eQ0/fFIs2dvUjEe+ab9+n1q5OhsyV+qzHny/EOwV/kj/6ej6zEHQG3vx1ebUdOzCrOdYCRZw8ZDlyhP1nqh4W/G5sfbJSIRragpi5r3AZPb36PKngTt2Vs6x2Fbbf3Su+v7RxFHi4k2qBiL4Iqpy4s46QV3K2JAEO9cgklr4cywjZu9F00HCHTAzUGXCtZ9DEBwM8tuA74Eq6+9xrDHOFywthlMbgyB2TCq1/GObOdV3DNcmikMHDMXOa95HZ0t7qdHMHlDn8NVyhVENhpUAcssIIsAM0xxpZO7F87EPbq684EpbPAjw0WEk4DkN4XGpOz/bAF9vFWXIZq9/tAESb9dmlAQagfSHi30MnR+kFoD0yHV2gxA/gZI5GfoYEkmoMr7bg5eseI2YaWdvF2Wh6XrXLDpDGBtwh5dLtO0bs//LVfI3R3F4swhNa8Vw7x9fohTsPM5NNv81rrxfYphDE6dqA==
+  template:
+    metadata:
+      name: indexer-users
+      namespace: wazuh
+    type: Opaque
