@@ -1,0 +1,21 @@
+2026-12-05T19:32:35+0200 edge-01 sshd[104372]: Connection closed by authenticating user scc26-good 10.20.20.11 port 41050 [preauth]
+2026-12-05T19:32:39+0200 edge-01 sshd[104382]: Connection closed by authenticating user scc26-good 10.20.20.11 port 41066 [preauth]
+2026-12-05T19:32:43+0200 edge-01 sshd[104384]: Accepted publickey for scc26-good from 10.20.20.11 port 58226 ssh2: ED25519 SHA256:SH/kuHllHcQnJPgmoZd7Qgw+8GVYupn1KgSfVKtRAGs
+2026-12-05T19:32:43+0200 edge-01 sshd[104384]: pam_unix(sshd:session): session opened for user scc26-good(uid=1001) by scc26-good(uid=0)
+2026-12-05T19:32:43+0200 edge-01 sshd[104384]: pam_unix(sshd:session): session closed for user scc26-good
+2026-12-05T19:32:47+0200 edge-01 sshd[104425]: Connection closed by authenticating user scc26-good 10.20.20.11 port 58242 [preauth]
+2026-12-05T19:32:52+0200 edge-01 sshd[104427]: Connection closed by authenticating user scc26-good 10.20.20.11 port 41408 [preauth]
+2026-12-05T19:32:56+0200 edge-01 sshd[104435]: Connection closed by authenticating user scc26-good 10.20.20.11 port 41420 [preauth]
+2026-12-05T19:33:00+0200 edge-01 sshd[104437]: Connection closed by authenticating user scc26-good 10.20.20.11 port 60100 [preauth]
+2026-12-05T19:33:04+0200 edge-01 sshd[104439]: Accepted publickey for scc26-good from 10.20.20.11 port 60106 ssh2: ED25519 SHA256:SH/kuHllHcQnJPgmoZd7Qgw+8GVYupn1KgSfVKtRAGs
+2026-12-05T19:33:04+0200 edge-01 sshd[104439]: pam_unix(sshd:session): session opened for user scc26-good(uid=1001) by scc26-good(uid=0)
+2026-12-05T19:33:04+0200 edge-01 sshd[104439]: pam_unix(sshd:session): session closed for user scc26-good
+2026-12-05T19:33:09+0200 edge-01 sshd[104474]: Connection closed by authenticating user scc26-good 10.20.20.11 port 60110 [preauth]
+2026-12-05T19:33:13+0200 edge-01 sshd[104476]: Connection closed by authenticating user scc26-good 10.20.20.11 port 53378 [preauth]
+2026-12-05T19:33:17+0200 edge-01 sshd[104479]: Connection closed by authenticating user scc26-good 10.20.20.11 port 53388 [preauth]
+2026-12-05T19:33:21+0200 edge-01 sshd[104481]: Connection closed by authenticating user scc26-good 10.20.20.11 port 51480 [preauth]
+2026-12-05T19:33:25+0200 edge-01 sshd[104483]: Accepted publickey for scc26-good from 10.20.20.11 port 51486 ssh2: ED25519 SHA256:SH/kuHllHcQnJPgmoZd7Qgw+8GVYupn1KgSfVKtRAGs
+2026-12-05T19:33:25+0200 edge-01 sshd[104483]: pam_unix(sshd:session): session opened for user scc26-good(uid=1001) by scc26-good(uid=0)
+2026-12-05T19:33:25+0200 edge-01 sshd[104483]: pam_unix(sshd:session): session closed for user scc26-good
+2026-12-05T19:33:30+0200 edge-01 sshd[104519]: Connection closed by authenticating user scc26-good 10.20.20.11 port 43918 [preauth]
+2026-12-05T19:33:34+0200 edge-01 sshd[104521]: Connection closed by authenticating user scc26-good 10.20.20.11 port 43934 [preauth]

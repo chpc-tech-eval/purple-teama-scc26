@@ -1,0 +1,81 @@
+schema_version: '1.0'
+run_id: run-003-dryrun
+project: purple-teama-scc26
+purpose: DRY-RUN practice (valid user + wrong key, 10 min baseline, Prometheus export). Not the instructor scenario, not graded.
+
+scenario:
+  id: dryrun-validuser-wrongkey-003   # our own label, not an instructor ID
+  team_role: self-test (both sides)
+  description: 15 SSH attempts k8s-cp-01 -> edge-01 as valid user scc26-good. 12 bad (wrong key), 3 good (right key, attempts 3, 8, 13). Ground truth in evidence/truth.txt.
+
+source:
+  repository: https://github.com/chpc-tech-eval/purple-teama-scc26
+  commit: "b5b9e4ec4cebda4d103d329bec44f8abd638c4fa" # fill: run `git rev-parse HEAD` on the commit the run was done from
+  dirty: false
+
+software:
+  images:
+    student_platform: n/a for this dry-run
+    acp_api: n/a (Week 4 not accepted yet)
+    hermes_worker: n/a (Week 4 not accepted yet)
+
+authorised_scope:
+  source: k8s-cp-01
+  target: edge-01
+  notes: team-owned hosts only. Temporary test account scc26-good, removed after the run.
+
+timing:                         # all UTC, RFC3339
+  baseline_start: "2026-12-05T17:22:34Z"
+  baseline_end: "2026-12-05T17:32:34Z"     # 10 min 00 s
+  scenario_start: "2026-12-05T17:32:34Z"
+  scenario_end: "2026-12-05T17:33:38Z"
+
+expected_evidence: [host, network]
+# expected: sshd log + Wazuh failed-login alerts for the 12 bad attempts (host);
+#           Suricata ssh events for all 15 attempts (network)
+
+actual_evidence:
+  wazuh:
+    - "evidence/wazuh.json: 42 alerts: rule 86601 x30, 5501 x6, 5715 x3, 5502 x3. No failed-login or repeated-failure rule."
+    - "evidence/wazuh-baseline.json: 0 alerts during the 10-min baseline"
+  suricata:
+    - "evidence/suricata.json: 15 ssh events, 4 flow events, 30 alert events (ET INFO CVE-2024-6409)"
+  prometheus: "evidence/prom-up.json, prom-node_load1.json, prom-node_memory_MemAvailable_bytes.json (window 17:22:34Z-17:33:38Z, step 15 s). Exported, not yet analysed."
+  host_logs:
+    - "evidence/sshd.txt: 12 'Connection closed by authenticating user ... [preauth]' (bad), 3 'Accepted publickey' (good)"
+  ground_truth: evidence/truth.txt       # attempt times in evidence/times.txt
+
+detections:
+  first_detection_utc: n/a      # no attack-level alert on any bad attempt
+  correct_interpretation_utc: n/a
+  containment_utc: n/a
+  recovery_utc: n/a
+
+metrics:
+  T_detect: n/a (nothing detected)
+  T_identify: n/a
+  T_contain: n/a
+  T_recover: n/a
+  detection_rate: "0 of 12 bad attempts raised an attack-level Wazuh alert"
+  repeated_failure_rule_fired: false
+
+findings:
+  false_positives: []           # none: good logins produced level-3 info events only (rule 5715)
+  false_negatives:
+    - "12 of 12 bad attempts (valid user, wrong key) logged by sshd as 'Connection closed by authenticating user ... [preauth]' but raised no Wazuh attack-level alert."
+    - "No repeated-failure/correlation alert fired. Likely because there were no individual failed-login alerts to count (not confirmed against the rule definitions)."
+  telemetry_gaps:
+    - "Gap sits between sshd logging and Wazuh's default ruleset, not in log collection (sshd evidence present for all 15 attempts)."
+    - "alerts.json only holds rules at level 3 or above. A lower-level rule may have matched silently. Not checked."
+    - "Password-based failures not tested: password login is disabled on edge-01, so a wrong key was used instead."
+    - "Prometheus data exported but not analysed."
+    - "Suricata sees every connection but cannot distinguish good from bad (encrypted)."
+    - "n = 15 attempts, one scenario, one source host."
+
+acp:
+  task_id: n/a (blocked on Week 4)
+  evidence_ids: []
+  result_id: n/a
+  human_review_notes: "Self-run practice drill. Results in results.txt. Compare run-002 (nonexistent user: 7 of 7 alerted)."
+
+status: completed
