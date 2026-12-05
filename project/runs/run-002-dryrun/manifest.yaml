@@ -1,16 +1,16 @@
 schema_version: '1.0'
 run_id: run-002-dryrun
 project: purple-teama-scc26
-purpose: DRY-RUN practice (mixed good/bad logins). Not the instructor scenario, not graded.
+purpose: dry-run practice (mixed good/bad logins). Not the instructor scenario
 
 scenario:
   id: dryrun-mixed-ssh-002      # our own label, not an instructor ID
   team_role: self-test (both sides)
-  description: 10 SSH attempts k8s-cp-01 -> edge-01. 7 bad (nonexistent user), 3 good (key login as scc26-good). Ground truth in evidence/truth.txt.
+  description: 10 SSH attempts k8s-cp-01 -> edge-01. 7 bad (nonexistent user), 3 good (key login as scc26-good, attempts 3, 6, 9). Ground truth in evidence/truth.txt.
 
 source:
-  repository: <team-repo-url>
-  commit: ""                    # run: git rev-parse HEAD
+  repository: https://github.com/chpc-tech-eval/purple-teama-scc26
+  commit: de8ee1fcf90f7e796a4b21ab07fb74c20518e433    
   dirty: false
 
 software:
@@ -24,44 +24,58 @@ authorised_scope:
   target: edge-01
   notes: team-owned hosts only. Temporary test account scc26-good, removed after the run.
 
-timing:                         # UTC, fill in during the run
-  baseline_start: ""
-  baseline_end: ""
-  scenario_start: ""
-  scenario_end: ""
+timing:                         # all UTC, RFC3339
+  baseline_start: "2026-12-05T10:18:14Z"
+  baseline_end: "2026-12-05T10:23:14Z"     # 5 min, course asks 10-15 min
+  scenario_start: "2026-12-05T10:23:14Z"
+  scenario_end: "2026-12-05T10:23:56Z"
 
 expected_evidence: [host, network]
 # expected: sshd log + Wazuh alerts for the 7 bad attempts only (host);
-#           Suricata ssh flow events for all 10 attempts (network)
+#           Suricata ssh events for all 10 attempts (network)
 
 actual_evidence:
-  wazuh: []
-  suricata: []
+  wazuh:
+    - "evidence/wazuh.json: rule 5710 (L5) x7 at 10:23:15.755, 19.755, 27.759, 31.759, 41.763, 45.764, 53.767Z"
+    - "evidence/wazuh.json: rule 5715 (L3, authentication success) x3 on the good logins"
+    - "evidence/wazuh.json: rule 86601 x20 (Suricata alerts forwarded to Wazuh)"
+  suricata:
+    - "evidence/suricata.json: 10 ssh events (one per attempt), first at 10:23:14.406Z"
+    - "evidence/suricata.json: 20 alert events, ET INFO Server Responded with Vulnerable OpenSSH Version (CVE-2024-6409)"
   prometheus: n/a
-  host_logs: []
-  ground_truth: evidence/truth.txt
+  host_logs:
+    - evidence/sshd.txt
+  ground_truth: evidence/truth.txt       # attempt times in evidence/times.txt
 
 detections:
-  first_detection_utc: ""
-  correct_interpretation_utc: ""
-  containment_utc: n/a          # fill if the containment step is done
+  first_detection_utc: "2026-12-05T10:23:15.755Z"   # first Wazuh rule 5710 alert
+  correct_interpretation_utc: n/a                   # self-run drill, interpretation known in advance
+  containment_utc: n/a
   recovery_utc: n/a
 
 metrics:
-  T_detect: ""
-  T_identify: ""
+  T_detect: "1.8 s (first alert 10:23:15.755Z minus scenario_start 10:23:14Z)"
+  T_identify: n/a
   T_contain: n/a
   T_recover: n/a
+  detection_rate: "7 of 7 bad attempts alerted (rule 5710)"
+  suricata_to_wazuh_delay: "mean 1.05 s, range 0.28-1.72 s (bad attempts)"
 
 findings:
-  false_positives: []           # alerts raised on the 3 good logins
-  false_negatives: []           # bad attempts with no alert
-  telemetry_gaps: []
+  false_positives:
+  false_negatives: []           # none: 7 of 7 bad attempts alerted
+  telemetry_gaps:
+    - "Baseline 5 min (course asks 10-15) and no baseline telemetry exported."
+    - "No Prometheus evidence collected."
+    - "Suricata sees every SSH connection but cannot tell good from bad (encrypted), so network evidence does not discriminate."
+    - "Only the nonexistent-user case tested. A real username with a wrong key was not tested, so a false negative there is still possible."
+    - "No higher-level Wazuh brute-force correlation alert appeared (not investigated)."
+    - "n = 10 attempts, one scenario, one source host."
 
 acp:
   task_id: n/a (blocked on Week 4)
   evidence_ids: []
   result_id: n/a
-  human_review_notes: ""
+  human_review_notes: "Self-run practice drill. Results in results.txt and week5-run002-results.pdf."
 
-status: planned                 # planned | completed | failed
+status: completed
