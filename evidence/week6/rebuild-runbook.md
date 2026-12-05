@@ -81,7 +81,7 @@ Already known from catching a second laptop up to the team state on 2 December:
 | 3 | Team CA must be exported and trusted by hand on each laptop | add a `--tags ca` export task next to `--tags cert` |
 | 4 | Image digests pasted by hand into `api.yaml` / `web.yaml` (a Git SHA was pasted once) | CI opens a PR with the digest, or a script validates 64 hex characters |
 | 5 | `ghcr-pull` created by hand (token pasted twice once) | scripted template like `gitops/templates/acp-secrets.sh` |
-| 6 | Kubelet reported v1.36.6 while the control plane images are v1.36.4 | pin the exact package version in `kube_prereqs` |
+| 6 | Kubelet reported v1.36.6 while the control plane images are v1.36.4 | cause not established: the role already pins `kubelet-{{ kube_version }}`; check `rpm -q kubelet` per node and any `kube_version` override in the private inventory |
 | 7 | Cilium connectivity-test pods still running since Week 2 | delete the test namespace after the test |
 | 8 | Week 3 README runs `wazuh-agents.yml` before the edge play; the playbook comment says the edge play must run first | settle one order and document it |
 | | `<add during the rebuild>` | |
