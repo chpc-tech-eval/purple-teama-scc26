@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img">
+<title>How a change reaches the cluster, and how a credential stays secret</title>
+<desc>A change is written on a laptop, with credentials sealed against the cluster's public certificate. It is reviewed in a pull request and checked by CI, merged to Git, pulled by Argo CD and applied. Only the controller inside the cluster can decrypt a sealed secret.</desc>
+<rect width="1200" height="300" fill="#161616"/>
+<rect x="36" y="56" width="196" height="196" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="54" y="82" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">1</text>
+<text x="54" y="118" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#ecebe7" text-anchor="start">Laptop</text>
+<text x="54" y="150" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Write the manifest.</text>
+<text x="54" y="170" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Seal any credential</text>
+<text x="54" y="190" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">with the cluster's</text>
+<text x="54" y="210" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">public certificate.</text>
+<line x1="236" y1="154.0" x2="266" y2="154.0" stroke="#ecebe7" stroke-width="2"/>
+<path d="M266 154.0 L257 149.05 L257 158.95 Z" fill="#ecebe7"/>
+<rect x="269" y="56" width="196" height="196" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="287" y="82" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">2</text>
+<text x="287" y="118" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#ecebe7" text-anchor="start">Pull request</text>
+<text x="287" y="150" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">A teammate reviews.</text>
+<text x="287" y="170" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">CI rejects plaintext</text>
+<text x="287" y="190" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">secrets and images</text>
+<text x="287" y="210" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">not pinned by digest.</text>
+<line x1="469" y1="154.0" x2="499" y2="154.0" stroke="#ecebe7" stroke-width="2"/>
+<path d="M499 154.0 L490 149.05 L490 158.95 Z" fill="#ecebe7"/>
+<rect x="502" y="56" width="196" height="196" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="520" y="82" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">3</text>
+<text x="520" y="118" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#ecebe7" text-anchor="start">Git</text>
+<text x="520" y="150" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">The only description</text>
+<text x="520" y="170" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">of what should run.</text>
+<text x="520" y="190" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Encrypted secrets</text>
+<text x="520" y="210" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">only.</text>
+<line x1="702" y1="154.0" x2="732" y2="154.0" stroke="#ecebe7" stroke-width="2"/>
+<path d="M732 154.0 L723 149.05 L723 158.95 Z" fill="#ecebe7"/>
+<rect x="735" y="56" width="196" height="196" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="753" y="82" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">4</text>
+<text x="753" y="118" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#ecebe7" text-anchor="start">Argo CD</text>
+<text x="753" y="150" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Pulls from Git and</text>
+<text x="753" y="170" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">applies it. Changes</text>
+<text x="753" y="190" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">made by hand are</text>
+<text x="753" y="210" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">reverted.</text>
+<line x1="935" y1="154.0" x2="965" y2="154.0" stroke="#ecebe7" stroke-width="2"/>
+<path d="M965 154.0 L956 149.05 L956 158.95 Z" fill="#ecebe7"/>
+<rect x="968" y="56" width="196" height="196" fill="#ecebe7" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="986" y="82" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#3a3a38" text-anchor="start">5</text>
+<text x="986" y="118" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#161616" text-anchor="start">Cluster</text>
+<text x="986" y="150" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#161616" text-anchor="start">The controller</text>
+<text x="986" y="170" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#161616" text-anchor="start">decrypts with a</text>
+<text x="986" y="190" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#161616" text-anchor="start">private key that</text>
+<text x="986" y="210" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#161616" text-anchor="start">never leaves.</text>
+<text x="36" y="34" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">A change travels left to right. Nothing is applied to the cluster by hand.</text>
+<text x="36" y="282" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">Terraform owns the cloud and Ansible owns the hosts in the same way: change the repository, then apply.</text>
+</svg>

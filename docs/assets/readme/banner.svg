@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img">
+<title>UPTime, University of Pretoria, Student Cluster Competition 2026</title>
+<desc>Team wordmark beside rehearsal run 2 drawn from its evidence: ten SSH logins, each joined across the script's record, the network sensor and the host sensor.</desc>
+<rect width="1200" height="380" fill="#f3f3f1"/>
+<rect x="0" y="0" width="1200" height="6" fill="#161616"/>
+<g transform="translate(52 44) scale(1.25)"><rect x="6" y="8" width="12" height="12" fill="#161616"/><rect x="22.5" y="6" width="3" height="36" fill="#161616"/><path d="M36 27 44 41H28Z" fill="#161616"/><path d="M12 20 24 24 36 31" fill="none" stroke="#161616" stroke-width="1.6"/></g>
+<text x="52" y="206" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="118" font-weight="800" fill="#161616" text-anchor="start" letter-spacing="-3">UPTime</text>
+<text x="56" y="252" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="500" fill="#161616" text-anchor="start">A cloud security range</text>
+<text x="56" y="286" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="500" fill="#161616" text-anchor="start">you can rebuild from Git</text>
+<text x="56" y="330" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5c5c5a" text-anchor="start">University of Pretoria</text>
+<text x="56" y="352" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5c5c5a" text-anchor="start">Student Cluster Competition 2026, CHPC South Africa</text>
+<line x1="716" y1="96" x2="1150" y2="96" stroke="#c9c9c5" stroke-width="1"/>
+<text x="698" y="100" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5c5c5a" text-anchor="end">attempt</text>
+<line x1="716" y1="178" x2="1150" y2="178" stroke="#c9c9c5" stroke-width="1"/>
+<text x="698" y="182" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5c5c5a" text-anchor="end">network</text>
+<line x1="716" y1="260" x2="1150" y2="260" stroke="#c9c9c5" stroke-width="1"/>
+<text x="698" y="264" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5c5c5a" text-anchor="end">host</text>
+<polyline points="744.3,96 748.1,178 760.9,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="736.3" y="88" width="16" height="16" fill="#161616"/>
+<line x1="748.1" y1="165" x2="748.1" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M760.9 249 L750.9 268 L770.9 268 Z" fill="#161616"/>
+<polyline points="782.0,96 789.2,178 798.6,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="774.0" y="88" width="16" height="16" fill="#161616"/>
+<line x1="789.2" y1="165" x2="789.2" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M798.6 249 L788.6 268 L808.6 268 Z" fill="#161616"/>
+<polyline points="819.8,96 828.2,178 836.4,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<circle cx="819.8" cy="96" r="8" fill="#f3f3f1" stroke="#161616" stroke-width="2"/>
+<line x1="828.2" y1="165" x2="828.2" y2="191" stroke="#161616" stroke-width="2"/>
+<circle cx="836.4" cy="260" r="8" fill="#f3f3f1" stroke="#161616" stroke-width="2"/>
+<polyline points="867.0,96 870.3,178 874.1,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="859.0" y="88" width="16" height="16" fill="#161616"/>
+<line x1="870.3" y1="165" x2="870.3" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M874.1 249 L864.1 268 L884.1 268 Z" fill="#161616"/>
+<polyline points="904.7,96 909.2,178 911.9,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="896.7" y="88" width="16" height="16" fill="#161616"/>
+<line x1="909.2" y1="165" x2="909.2" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M911.9 249 L901.9 268 L921.9 268 Z" fill="#161616"/>
+<polyline points="942.4,96 948.1,178 949.6,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<circle cx="942.4" cy="96" r="8" fill="#f3f3f1" stroke="#161616" stroke-width="2"/>
+<line x1="948.1" y1="165" x2="948.1" y2="191" stroke="#161616" stroke-width="2"/>
+<circle cx="949.6" cy="260" r="8" fill="#f3f3f1" stroke="#161616" stroke-width="2"/>
+<polyline points="989.6,96 990.0,178 1006.2,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="981.6" y="88" width="16" height="16" fill="#161616"/>
+<line x1="990.0" y1="165" x2="990.0" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M1006.2 249 L996.2 268 L1016.2 268 Z" fill="#161616"/>
+<polyline points="1027.3,96 1029.0,178 1044.0,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="1019.3" y="88" width="16" height="16" fill="#161616"/>
+<line x1="1029.0" y1="165" x2="1029.0" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M1044.0 249 L1034.0 268 L1054.0 268 Z" fill="#161616"/>
+<polyline points="1065.1,96 1068.0,178 1081.7,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<circle cx="1065.1" cy="96" r="8" fill="#f3f3f1" stroke="#161616" stroke-width="2"/>
+<line x1="1068.0" y1="165" x2="1068.0" y2="191" stroke="#161616" stroke-width="2"/>
+<circle cx="1081.7" cy="260" r="8" fill="#f3f3f1" stroke="#161616" stroke-width="2"/>
+<polyline points="1102.8,96 1110.0,178 1119.5,260" fill="none" stroke="#5c5c5a" stroke-width="1.2"/>
+<rect x="1094.8" y="88" width="16" height="16" fill="#161616"/>
+<line x1="1110.0" y1="165" x2="1110.0" y2="191" stroke="#161616" stroke-width="2"/>
+<path d="M1119.5 249 L1109.5 268 L1129.5 268 Z" fill="#161616"/>
+<line x1="716" y1="66" x2="716" y2="286" stroke="#161616" stroke-width="1" opacity="0"><animate attributeName="opacity" values="0;0.7;0.7;0" keyTimes="0;0.06;0.94;1" dur="9s" begin="0.6s" fill="freeze"/><animate attributeName="x1" from="716" to="1150" dur="9s" begin="0.6s" fill="freeze"/><animate attributeName="x2" from="716" to="1150" dur="9s" begin="0.6s" fill="freeze"/></line>
+<text x="716" y="322" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5c5c5a" text-anchor="start">Rehearsal run 2: ten SSH logins, drawn from the</text>
+<text x="716" y="342" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5c5c5a" text-anchor="start">files we kept. A triangle is an alert.</text>
+</svg>

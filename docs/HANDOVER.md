@@ -51,7 +51,7 @@ Stated in full in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md). The three that m
 3. **Results are from team rehearsals**, not an assigned scenario, and are too small to generalise.
 
 ## 7. Where would a future contributor start?
-1. Read the team status table in the root [README](../README.md), then this file.
+1. Read the root [README](../README.md), then this file.
 2. Set up a workstation with [WORKSTATION-SETUP.md](WORKSTATION-SETUP.md).
 3. Pick from, in order of value:
    - activate Week 4 once inputs exist ([gitops/staged/README.md](../gitops/staged/README.md));
