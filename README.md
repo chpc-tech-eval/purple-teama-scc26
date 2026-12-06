@@ -107,7 +107,20 @@ scripted activity. That is what lets run 2 and run 3 be compared directly.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-built-dark.svg"><img src="docs/assets/readme/icon-built.svg" alt="" width="22" height="22"></picture>&nbsp; What we built
 
+**Network and trust boundary.** Who can reach what, and where the sensors sit.
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture-dark.svg"><img src="docs/assets/readme/architecture.svg" alt="Team laptops reach the range only through a WireGuard VPN on edge-01, the single public address. edge-01 carries the firewall, DNS, the Wazuh manager and Suricata. A private network behind it holds the load balancer, the Kubernetes control plane and two workers, whose Wazuh agents report to the manager on edge-01." width="100%"></picture></p>
+
+**What runs where.** Every service on the hosts and every workload in the cluster, with the versions
+that were running at the frozen baseline. Solid arrows are requests or data, the dotted arrow is Wazuh
+agent telemetry, and the dashed box is the agent layer that is written but not deployed.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/components-dark.svg"><img src="docs/assets/readme/components.svg" alt="What runs where. edge-01 runs WireGuard, nftables, Pi-hole, Suricata and the Wazuh manager; api-lb-01 runs HAProxy for the Kubernetes API. The cluster runs Argo CD, Sealed Secrets, Cinder CSI, Cilium, cert-manager, Traefik, Prometheus, Grafana, two acceptance tests and the Student Project Platform (web, api, PostgreSQL on a Cinder volume). Argo CD pulls from GitHub; Cinder CSI requests volumes from OpenStack. The Agent Control Plane is staged, not deployed." width="100%"></picture></p>
+
+A request from a browser crosses the VPN to `edge-01`, reaches Traefik on port 30443 of any cluster node,
+and is passed to the platform's web front end, its API and then PostgreSQL, whose data sits on a Cinder
+volume that survives the pod being recreated. Argo CD pulls the desired state from GitHub, and the
+platform's images come from GitHub's container registry, pinned by digest.
 
 **Five nodes, 28 of our 50 vCPU quota**
 
@@ -172,6 +185,25 @@ Design choices we would defend:
 The web platform's own images are pinned by digest in the [release notes](docs/RELEASE-NOTES.md).
 
 </details>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-deploy-dark.svg"><img src="docs/assets/readme/icon-deploy.svg" alt="" width="22" height="22"></picture>&nbsp; How the range was deployed
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/deployment-dark.svg"><img src="docs/assets/readme/deployment.svg" alt="Sixteen numbered steps by tool and week. Week 1: terraform apply, then bootstrap.yml, edge.yml and api-lb.yml. Week 2: kubernetes-prereqs.yml, kubernetes.yml, cilium.yml, argocd.yml, then Argo CD applies cinder-csi, cert-manager, traefik, ingress-smoke and storage-test. Week 3: edge.yml adds the sensors, wazuh-agents.yml, platform.yml builds images, then Argo CD applies prometheus, grafana and student-platform. Week 4: agent-control-plane staged, not applied. Weeks 5 to 7: gitops-check.yml and pages.yml." width="100%"></picture></p>
+
+Each tool hands over to the next, and each owns its layer from then on:
+
+1. **Terraform** creates the cloud: two private networks joined by a router, two security groups, five
+   instances and one public address. Nothing is configured inside the machines.
+2. **Ansible** configures the machines, from `infrastructure/ansible/playbooks/`. It installs Kubernetes
+   with `kubeadm`, then installs Argo CD and Sealed Secrets and applies one root application. That is
+   the last thing Ansible does inside the cluster.
+3. **Argo CD** takes over the cluster. The root application points at `gitops/applications/` on `dev`,
+   and every workload since has arrived by merging a pull request there.
+4. **GitHub Actions** builds the platform's images and pushes them to the registry. The resulting digest
+   is written into the manifest by a pull request, so a running image can always be traced to a commit.
+
+The [rebuild runbook](evidence/week6/rebuild-runbook.md) follows the same order, with the private inputs
+each step needs.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-delivery-dark.svg"><img src="docs/assets/readme/icon-delivery.svg" alt="" width="22" height="22"></picture>&nbsp; How a change reaches the range
 
@@ -272,7 +304,7 @@ advance. The full list is in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 | --- | --- | --- | --- |
 | Presentation and communication | [Paper](paper/paper.pdf), [poster](poster/SCC_2026_UPTime.pdf) | [Paper and poster](https://chpc-tech-eval.github.io/purple-teama-scc26/paper/) | The research question, method, results and limits |
 | Repository and documentation | [Handover](docs/HANDOVER.md), [operations guide](docs/OPERATIONS.md) | [Start here](https://chpc-tech-eval.github.io/purple-teama-scc26/handover/) | Seven questions a newcomer can answer from the repository alone, and how to operate the range |
-| Infrastructure and architecture | [Architecture and trust path](evidence/week1/architecture.md), [release notes](docs/RELEASE-NOTES.md) | [Architecture](https://chpc-tech-eval.github.io/purple-teama-scc26/architecture/) | Networks, nodes, firewall rules, pinned versions and image digests |
+| Infrastructure and architecture | [architecture and trust path](evidence/week1/architecture.md), [release notes](docs/RELEASE-NOTES.md) | [Diagrams](https://chpc-tech-eval.github.io/purple-teama-scc26/architecture/diagrams/) | Networks, nodes, firewall rules, pinned versions and image digests |
 | Technical achievement | [Rehearsal runs](project/runs/) | [Results](https://chpc-tech-eval.github.io/purple-teama-scc26/results/) | Detection measured against recorded ground truth, including the case that failed |
 | Reporting and reproducibility | [Rebuild runbook](evidence/week6/rebuild-runbook.md), [week-by-week evidence](evidence/) | [Index of all evidence](https://chpc-tech-eval.github.io/purple-teama-scc26/evidence/) | How the range is rebuilt, and every evidence file readable in the browser |
 | Teamwork and ownership | [Git workflow](CONTRIBUTING.md), [pull request history](https://github.com/chpc-tech-eval/purple-teama-scc26/pulls?q=is%3Apr) | [Known limitations](https://chpc-tech-eval.github.io/purple-teama-scc26/handover/known-limitations/) | Commits and pull requests from all four members; what is unfinished and why |

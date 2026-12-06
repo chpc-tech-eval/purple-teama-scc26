@@ -371,6 +371,14 @@ def main() -> None:
     (includes / "timeline-run002.svg").write_text(timeline_svg())
     (includes / "score-run002.svg").write_text(score_svg())
 
+    diagrams = OUT / "assets" / "diagrams"
+    diagrams.mkdir(parents=True, exist_ok=True)
+    for name in ("architecture", "components", "deployment", "delivery"):
+        for suffix in ("", "-dark"):
+            source = ROOT / "docs" / "assets" / "readme" / f"{name}{suffix}.svg"
+            if source.is_file():
+                shutil.copyfile(source, diagrams / source.name)
+
     paper = ROOT / "paper" / "paper.pdf"
     if paper.is_file():
         shutil.copyfile(paper, OUT / "assets" / "paper.pdf")

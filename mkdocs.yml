@@ -108,6 +108,7 @@ nav:
     - Workstation setup: handover/workstation-setup.md
     - Upstream proposals: handover/upstream-proposals.md
   - Architecture:
+    - Diagrams: architecture/diagrams.md
     - Overview: architecture/index.md
     - Terraform: architecture/terraform.md
     - GitOps applications: architecture/gitops.md

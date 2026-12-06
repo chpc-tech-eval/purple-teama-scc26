@@ -42,7 +42,7 @@ hide:
 
 One square is one vCPU. 28 of the project's 50 are in use, with 56 of 100 GB of memory, on the
 Sebowa OpenStack cloud. Terraform owns the cloud layer, Ansible the hosts, Argo CD the cluster.
-[Architecture](architecture/index.md)
+[Diagrams](architecture/diagrams.md)
 
 <p class="stackline">OpenStack, Terraform, Ansible, Rocky Linux, WireGuard, kubeadm, Cilium, Argo CD, Sealed Secrets, Cinder CSI, Traefik, Prometheus, Grafana, Wazuh, Suricata, PostgreSQL.</p>
 
@@ -51,7 +51,7 @@ Sebowa OpenStack cloud. Terraform owns the cloud layer, Ansible the hosts, Argo 
 <table class="ruled">
 <tr><td class="ruled__dim">Presentation and communication</td><td class="ruled__lead"><a href="paper/">Paper and poster</a></td><td>The technical paper and the poster, in the browser</td></tr>
 <tr><td class="ruled__dim">Repository and documentation</td><td class="ruled__lead"><a href="handover/">Handover</a></td><td>Seven questions a newcomer can answer from the repository alone, and how to operate the range</td></tr>
-<tr><td class="ruled__dim">Infrastructure and architecture</td><td class="ruled__lead"><a href="architecture/">Architecture</a></td><td>Networks, nodes, the trust boundary, and which tool owns which layer</td></tr>
+<tr><td class="ruled__dim">Infrastructure and architecture</td><td class="ruled__lead"><a href="architecture/diagrams/">Diagrams</a></td><td>The trust boundary, what runs where, and the order the range was deployed in</td></tr>
 <tr><td class="ruled__dim">Technical achievement</td><td class="ruled__lead"><a href="results/">Results</a></td><td>Detection against recorded ground truth in three rehearsals, including the case that failed</td></tr>
 <tr><td class="ruled__dim">Reporting and reproducibility</td><td class="ruled__lead"><a href="evidence/week6-rebuild-runbook/">Rebuild runbook</a></td><td>How the range is rebuilt, and an <a href="evidence/">index of every evidence file</a></td></tr>
 <tr><td class="ruled__dim">Operations</td><td class="ruled__lead"><a href="handover/operations/">Operating the range</a></td><td>Health check, running a rehearsal, changing the cluster, rotating a secret, fixing what broke</td></tr>

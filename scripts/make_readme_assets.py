@@ -78,6 +78,19 @@ class Svg:
             s = 1 if y2 > y1 else -1
             self.path(f"M{x2} {y2} L{x2 - head * 0.55} {y2 - s * head} L{x2 + head * 0.55} {y2 - s * head} Z", fill=stroke)
 
+    def route(self, pts, stroke="ink", sw=1.5, dash=None, head=9):
+        """Orthogonal polyline ending in an arrowhead; the last segment must be horizontal or vertical."""
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        self.p.append(f'<polyline points="{" ".join(f"{x},{y}" for x, y in pts)}" fill="none" '
+                      f'stroke="{self.t[stroke]}" stroke-width="{sw}"{d}/>')
+        (x1, y1), (x2, y2) = pts[-2], pts[-1]
+        if y1 == y2:
+            k = 1 if x2 > x1 else -1
+            self.path(f"M{x2} {y2} L{x2 - k * head} {y2 - head * 0.55} L{x2 - k * head} {y2 + head * 0.55} Z", fill=stroke)
+        else:
+            k = 1 if y2 > y1 else -1
+            self.path(f"M{x2} {y2} L{x2 - head * 0.55} {y2 - k * head} L{x2 + head * 0.55} {y2 - k * head} Z", fill=stroke)
+
     # the mark vocabulary
     def failed(self, x, y, r=9):
         self.rect(x - r, y - r, 2 * r, 2 * r, fill="ink")
@@ -331,6 +344,178 @@ def architecture(theme, suffix):
     s.save("architecture", suffix)
 
 
+def components(theme, suffix):
+    """What runs where: every host service and every cluster workload, as deployed."""
+    s = Svg(1200, 990, theme, "What runs where: the range as deployed",
+            "Team laptops reach edge-01 over WireGuard. edge-01 runs the firewall, DNS, Suricata and the Wazuh "
+            "manager; api-lb-01 runs HAProxy in front of the Kubernetes API. The cluster runs Argo CD, Sealed "
+            "Secrets, Cinder CSI, Cilium, cert-manager, Traefik, Prometheus, Grafana, two acceptance tests and the "
+            "Student Project Platform. Argo CD pulls from GitHub; Cinder CSI asks OpenStack for volumes. The agent "
+            "layer is staged in Git but not deployed.")
+    def box(x, y, w, h, dashed=False, fill="paper"):
+        s.rect(x, y, w, h, fill=fill, stroke="ink", sw=1.5, dash="6 5" if dashed else None)
+
+    # outside the range
+    box(560, 24, 296, 100, fill="panel")
+    s.text(578, 54, "GitHub", size=18, weight=700)
+    s.lines(578, 76, ["repository, branch dev", "Actions: tests, image builds", "GHCR: platform images"], size=12, mono=True, fill="grey", lead=16)
+    box(880, 24, 280, 100, fill="panel")
+    s.text(898, 54, "Sebowa OpenStack API", size=18, weight=700)
+    s.lines(898, 76, ["instances and networks", "Cinder block volumes"], size=12, mono=True, fill="grey", lead=16)
+    box(24, 260, 200, 170, fill="panel")
+    s.text(40, 292, "Team laptop", size=18, weight=700)
+    s.lines(40, 318, ["Terraform 1.16.4", "Ansible 2.21.4", "kubeseal", "browser"], size=12, mono=True, lead=18)
+    s.text(40, 410, "no kubectl here", size=12, mono=True, fill="grey")
+
+    # hosts outside the cluster
+    box(264, 160, 240, 76)
+    s.text(280, 190, "api-lb-01", size=18, weight=700)
+    s.cores(476 - 21, 176, 2)
+    s.text(280, 214, "HAProxy, Kubernetes API :6443", size=12, mono=True)
+    box(264, 260, 240, 396)
+    s.text(280, 290, "edge-01", size=18, weight=700)
+    s.cores(488 - 69, 278, 6)
+    s.text(280, 308, "the only public address", size=12, mono=True, fill="grey")
+    rows = [("WireGuard", "UDP 51820"), ("nftables", "host firewall"), ("Pi-hole", "DNS, in Podman"),
+            ("Suricata 7.0.17", "network IDS, alert only"), ("Wazuh manager", "4.14.10")]
+    for i, (name, note) in enumerate(rows):
+        y = 320 + i * 52
+        s.rect(280, y, 208, 44, stroke="ink", sw=1)
+        s.text(292, y + 19, name, size=14, weight=700)
+        s.text(292, y + 36, note, size=12, mono=True, fill="grey")
+    s.lines(280, 600, ["Wazuh reads the sshd log here,", "Suricata's eve.json, and the", "agents on the private nodes"], size=12, mono=True, fill="grey", lead=16)
+
+    # the cluster
+    s.rect(544, 148, 632, 784, stroke="ink", sw=1.5, dash="7 6")
+    s.text(560, 176, "Kubernetes 1.36.4, kubeadm", size=15, weight=700)
+    c1, c2, w = 560, 872, 288
+    def ns(x, y, w, h, label, bold, mono, dashed=False):
+        box(x, y, w, h, dashed)
+        s.text(x + 16, y + 22, label, size=12, mono=True, fill="grey")
+        s.lines(x + 16, y + 46, bold, size=15, weight=700, lead=21)
+        s.lines(x + 16, y + 46 + 21 * len(bold) - 2, mono, size=12, mono=True, lead=17)
+    ns(c1, 192, w, 120, "argocd", ["Argo CD 3.5.7"], ["root application watches", "gitops/applications on dev", "and applies 9 applications"])
+    ns(c2, 192, w, 120, "kube-system", ["Sealed Secrets 0.39.1", "Cinder CSI", "Cilium 1.20.1"], ["pod network, storage, secrets"])
+    ns(c1, 328, w, 96, "cert-manager", ["cert-manager 1.20.2"], ["team certificate authority", "issues every TLS certificate"])
+    ns(c2, 328, w, 96, "monitoring", ["Prometheus 3.15.0", "Grafana 12.3.1"], ["scrapes every node and workload"])
+    ns(c1, 440, w, 96, "traefik", ["Traefik 3.7.9"], ["HTTPS on NodePort 30443", "of every node, over the VPN"])
+    ns(c2, 440, w, 96, "ingress-smoke, storage-test", ["Acceptance checks"], ["ingress and storage tests", "kept from week 2"])
+
+    # student platform
+    box(560, 552, 600, 124)
+    s.text(606, 574, "student-platform", size=12, mono=True, fill="grey")
+    s.text(1144, 574, "images from GHCR, pinned by digest", size=12, mono=True, fill="grey", anchor="end")
+    parts = [(576, 130, "web", "Astro, nginx"), (734, 130, "api", "FastAPI"),
+             (892, 130, "PostgreSQL", "17.5"), (1050, 96, "volume", "Cinder")]
+    for i, (x, bw, name, note) in enumerate(parts):
+        s.rect(x, 594, bw, 62, stroke="ink", sw=1.5, fill="panel" if name == "volume" else "paper")
+        s.text(x + 12, 620, name, size=15, weight=700)
+        s.text(x + 12, 640, note, size=12, mono=True, fill="grey")
+        if i < len(parts) - 1:
+            s.arrow(x + bw + 2, 625, parts[i + 1][0] - 2, 625)
+    s.route([(592, 536), (592, 592)])
+
+    # staged agent layer
+    ns(560, 692, 600, 88, "agent-control-plane", ["Agent Control Plane and Hermes"],
+       ["written and staged in Git, not deployed: approved", "images and model endpoint were not issued"], dashed=True)
+
+    # nodes
+    nodes = [(560, "k8s-cp-01", 4, "4 vCPU, 8 GB", "control plane, kubectl"),
+             (766, "k8s-worker-01", 8, "8 vCPU, 16 GB", "workloads"),
+             (972, "k8s-worker-02", 8, "8 vCPU, 16 GB", "workloads")]
+    for x, name, n, size, role in nodes:
+        box(x, 800, 188, 90, fill="panel")
+        s.text(x + 14, 828, name, size=16, weight=700)
+        s.cores(x + 14, 840, n)
+        s.text(x + 14, 868, size, size=12, mono=True, fill="grey")
+        s.text(x + 14, 884, role, size=12, mono=True)
+    s.text(560, 918, "On every node: containerd 2.4.2, Cilium, a Wazuh agent and a Prometheus node exporter.", size=12, mono=True, fill="grey")
+
+    # flows
+    s.arrow(226, 342, 278, 342, sw=2)
+    s.text(252, 332, "VPN", size=12, mono=True, anchor="middle")
+    s.route([(504, 198), (526, 198), (526, 832), (558, 832)])
+    s.route([(560, 874), (514, 874), (514, 550), (490, 550)], dash="2 5", sw=2)
+    s.route([(810, 124), (810, 190)])
+    s.text(800, 142, "Argo CD pulls", size=12, mono=True, fill="grey", anchor="end")
+    s.route([(1030, 192), (1030, 126)])
+    s.text(1040, 142, "volumes", size=12, mono=True, fill="grey")
+
+    # key
+    ky = 966
+    s.arrow(24, ky - 4, 70, ky - 4); s.text(82, ky, "request or data", size=12, mono=True)
+    s.route([(232, ky - 4), (278, ky - 4)], dash="2 5", sw=2); s.text(290, ky, "Wazuh agent telemetry", size=12, mono=True)
+    s.rect(486, ky - 14, 26, 18, stroke="ink", dash="6 5"); s.text(524, ky, "staged, not deployed", size=12, mono=True)
+    s.rect(708, ky - 14, 26, 18, fill="panel", stroke="ink"); s.text(746, ky, "machine or external service", size=12, mono=True)
+    s.save("components", suffix)
+
+
+def deployment(theme, suffix):
+    """The order in which the range was first built: tool by week, numbered."""
+    cols = ["Week 1", "Week 2", "Week 3", "Week 4", "Weeks 5 to 7"]
+    lanes = [("Terraform", "the cloud"), ("Ansible", "the hosts"), ("Argo CD", "the cluster"), ("GitHub Actions", "images and checks")]
+    # (lane, column, number, title, description lines, dashed)
+    steps = [
+        (0, 0, 1, "terraform apply", ["2 networks, router,", "2 security groups,", "5 instances, 1 public IP", "27 resources"], False),
+        (1, 0, 2, "bootstrap.yml", ["all 5 hosts: base", "config, team SSH keys"], False),
+        (1, 0, 3, "edge.yml", ["edge-01: WireGuard,", "Pi-hole, nftables"], False),
+        (1, 0, 4, "api-lb.yml", ["api-lb-01: HAProxy"], False),
+        (1, 1, 5, "kubernetes-prereqs.yml", ["containerd, kubelet", "pinned, swap off"], False),
+        (1, 1, 6, "kubernetes.yml", ["kubeadm init on cp,", "join 2 workers"], False),
+        (1, 1, 7, "cilium.yml", ["pod network"], False),
+        (1, 1, 8, "argocd.yml", ["Argo CD, Sealed Secrets,", "root application;", "sealing cert to laptop"], False),
+        (2, 1, 9, "week 2 applications", ["cinder-csi, cert-manager,", "traefik, ingress-smoke,", "storage-test"], False),
+        (1, 2, 10, "edge.yml, sensors", ["Wazuh manager,", "Suricata on edge-01"], False),
+        (1, 2, 11, "wazuh-agents.yml", ["agents on the 4", "private nodes"], False),
+        (3, 2, 12, "platform.yml", ["test, build, push the", "platform images to GHCR"], False),
+        (2, 2, 13, "week 3 applications", ["prometheus, grafana,", "student-platform", "(images by digest)"], False),
+        (2, 3, 14, "agent-control-plane", ["written and sealed,", "kept in gitops/staged,", "not applied"], True),
+        (3, 4, 15, "gitops-check.yml", ["every pull request: no", "plaintext secrets, images", "pinned, no placeholders"], False),
+        (3, 4, 16, "pages.yml", ["builds the project site", "from the repository"], False),
+    ]
+    left, top, colw, gap = 184, 64, 198, 8
+    bw = colw - 10
+    height = lambda st: 34 + 16 * len(st[4])        # noqa: E731
+    lane_h = []
+    for li in range(len(lanes)):
+        tallest = max((sum(height(st) + gap for st in steps if st[0] == li and st[1] == ci) - gap
+                       for ci in range(len(cols))), default=0)
+        lane_h.append(tallest + 28)
+    total = top + sum(lane_h) + 70
+    s = Svg(1200, total, theme, "How the range was first built, in order",
+            "Sixteen numbered steps by tool and week: Terraform creates the cloud in week 1; Ansible configures the "
+            "hosts in weeks 1 to 3; Argo CD applies the cluster workloads in weeks 2 and 3; the agent layer is staged "
+            "in week 4 and not applied; GitHub Actions builds the platform images and, from week 7, checks every "
+            "pull request and builds the project site.")
+    for ci, name in enumerate(cols):
+        x = left + ci * colw
+        s.text(x + 2, 40, name, size=15, weight=700)
+    s.line(24, 52, 1176, 52, stroke="ink", sw=2)
+    y = top
+    for li, (name, what) in enumerate(lanes):
+        h = lane_h[li]
+        if li:
+            s.line(24, y - 8, 1176, y - 8, stroke="rule", sw=1)
+        s.text(24, y + 22, name, size=16, weight=700)
+        s.text(24, y + 40, what, size=12, mono=True, fill="grey")
+        for ci in range(len(cols)):
+            yy = y + 6
+            for st in [st for st in steps if st[0] == li and st[1] == ci]:
+                _, _, n, title, desc, dashed = st
+                x, bh = left + ci * colw, height(st)
+                s.rect(x, yy, bw, bh, fill="paper", stroke="ink", sw=1.5, dash="6 5" if dashed else None)
+                s.text(x + 10, yy + 21, str(n), size=12, mono=True, fill="grey")
+                s.text(x + 30, yy + 21, title, size=12, mono=True, weight=700)
+                s.lines(x + 10, yy + 42, desc, size=12, mono=True, fill="grey", lead=16)
+                yy += bh + gap
+        y += h
+    s.line(24, y - 8, 1176, y - 8, stroke="ink", sw=1)
+    s.text(24, y + 18, "Numbers give the order the range was first built in. A rebuild follows the same order (see the rebuild runbook).",
+           size=12, mono=True, fill="grey")
+    s.rect(24, y + 34, 26, 18, stroke="ink", dash="6 5"); s.text(62, y + 48, "staged, not deployed", size=12, mono=True)
+    s.save("deployment", suffix)
+
+
 def delivery(theme, suffix):
     s = Svg(1200, 300, theme, "How a change reaches the cluster, and how a credential stays secret",
             "A change is written on a laptop, with credentials sealed against the cluster's public certificate. "
@@ -402,6 +587,7 @@ ICONS = {
     "judge": '<rect x="2" y="4" width="20" height="3" fill="K"/><rect x="2" y="10.5" width="14" height="3" fill="K"/><rect x="2" y="17" width="9" height="3" fill="K"/>',
     "weeks": '<rect x="2" y="9" width="2" height="6" fill="K"/><rect x="5.3" y="9" width="2" height="6" fill="K"/><rect x="8.6" y="9" width="2" height="6" fill="K"/><rect x="11.9" y="9" width="2" height="6" fill="K"/><rect x="15.2" y="9" width="2" height="6" fill="K"/><rect x="18.5" y="9" width="2" height="6" fill="K"/><path d="M2 19H22" stroke="K" stroke-width="1.6"/>',
     "map": '<rect x="3" y="3" width="8" height="8" fill="K"/><rect x="13" y="3" width="8" height="8" fill="none" stroke="K" stroke-width="2"/><rect x="3" y="13" width="8" height="8" fill="none" stroke="K" stroke-width="2"/><rect x="13" y="13" width="8" height="8" fill="K"/>',
+    "deploy": '<rect x="2" y="16" width="20" height="5" fill="K"/><rect x="5" y="9" width="14" height="5" fill="K"/><rect x="8" y="2" width="8" height="5" fill="K"/>',
     "ops": '<rect x="2" y="3" width="20" height="18" fill="none" stroke="K" stroke-width="2"/><path d="M5 9 8 12 5 15" stroke="K" stroke-width="2" fill="none"/><rect x="10" y="14" width="8" height="2" fill="K"/>',
     "team": '<circle cx="7" cy="7" r="4" fill="K"/><circle cx="17" cy="7" r="4" fill="K"/><circle cx="7" cy="17" r="4" fill="K"/><circle cx="17" cy="17" r="4" fill="K"/>',
 }
@@ -428,7 +614,7 @@ def rule(theme, suffix):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for suffix, theme in THEMES.items():
-        for draw in (banner, results, method, architecture, delivery, weeks, icons, rule):
+        for draw in (banner, results, method, architecture, components, deployment, delivery, weeks, icons, rule):
             draw(theme, suffix)
     print(f"wrote {len(list(OUT.glob('*.svg')))} files to {OUT.relative_to(ROOT)}")
 
