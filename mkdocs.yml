@@ -1,7 +1,7 @@
 # Documentation site for judges and future contributors (GitHub Pages).
 # The page sources are assembled from files that already live in this repository:
 #   python3 website/build.py && mkdocs build --strict
-site_name: Purple Team A, SCC26
+site_name: UPTime, Purple Team A
 site_description: A five-node cloud security range declared in one Git repository, with host and network detection evidence reconstructed on a single timeline.
 site_url: https://chpc-tech-eval.github.io/purple-teama-scc26/
 repo_url: https://github.com/chpc-tech-eval/purple-teama-scc26
@@ -104,13 +104,15 @@ nav:
     - Handover: handover/index.md
     - Release notes: handover/release-notes.md
     - Known limitations: handover/known-limitations.md
+    - Operating the range: handover/operations.md
     - Workstation setup: handover/workstation-setup.md
     - Upstream proposals: handover/upstream-proposals.md
   - Architecture:
     - Overview: architecture/index.md
     - Terraform: architecture/terraform.md
     - GitOps applications: architecture/gitops.md
-    - Student Project Platform: architecture/platform.md
+    - Student Project Platform: architecture/platform-overview.md
+    - Platform deployment: architecture/platform.md
     - Agent Control Plane (staged): architecture/agent-control-plane.md
     - Staged, not active: architecture/staged.md
     - Secrets: architecture/secrets.md
@@ -119,8 +121,10 @@ nav:
     - Overview: results/index.md
     - Rehearsal run 1: results/run-001-dryrun.md
     - Rehearsal run 2: results/run-002-dryrun.md
+    - Rehearsal run 3: results/run-003-dryrun.md
   - Paper and poster: paper.md
   - Evidence:
+    - Index of all evidence: evidence/index.md
     - Week 1, foundation: evidence/week1.md
     - Week 1, troubleshooting: evidence/week1-troubleshooting.md
     - Week 2, Kubernetes and GitOps: evidence/week2.md
@@ -137,6 +141,7 @@ nav:
     - Repository model: process/repository-model.md
     - Upstream reference map: process/upstream-reference-map.md
   - Programme brief:
+    - Overview: programme/index.md
     - Project brief: programme/project.md
     - Week 1: programme/week1.md
     - Week 2: programme/week2.md

@@ -402,6 +402,7 @@ ICONS = {
     "judge": '<rect x="2" y="4" width="20" height="3" fill="K"/><rect x="2" y="10.5" width="14" height="3" fill="K"/><rect x="2" y="17" width="9" height="3" fill="K"/>',
     "weeks": '<rect x="2" y="9" width="2" height="6" fill="K"/><rect x="5.3" y="9" width="2" height="6" fill="K"/><rect x="8.6" y="9" width="2" height="6" fill="K"/><rect x="11.9" y="9" width="2" height="6" fill="K"/><rect x="15.2" y="9" width="2" height="6" fill="K"/><rect x="18.5" y="9" width="2" height="6" fill="K"/><path d="M2 19H22" stroke="K" stroke-width="1.6"/>',
     "map": '<rect x="3" y="3" width="8" height="8" fill="K"/><rect x="13" y="3" width="8" height="8" fill="none" stroke="K" stroke-width="2"/><rect x="3" y="13" width="8" height="8" fill="none" stroke="K" stroke-width="2"/><rect x="13" y="13" width="8" height="8" fill="K"/>',
+    "ops": '<rect x="2" y="3" width="20" height="18" fill="none" stroke="K" stroke-width="2"/><path d="M5 9 8 12 5 15" stroke="K" stroke-width="2" fill="none"/><rect x="10" y="14" width="8" height="2" fill="K"/>',
     "team": '<circle cx="7" cy="7" r="4" fill="K"/><circle cx="17" cy="7" r="4" fill="K"/><circle cx="7" cy="17" r="4" fill="K"/><circle cx="17" cy="17" r="4" fill="K"/>',
 }
 

@@ -9,6 +9,8 @@
 &nbsp;&nbsp;|&nbsp;&nbsp;
 <a href="docs/HANDOVER.md"><b>Handover</b></a>
 &nbsp;&nbsp;|&nbsp;&nbsp;
+<a href="docs/OPERATIONS.md"><b>Operations</b></a>
+&nbsp;&nbsp;|&nbsp;&nbsp;
 <a href="docs/KNOWN-LIMITATIONS.md"><b>Known limitations</b></a>
 </p>
 
@@ -195,10 +197,14 @@ The web platform's own images are pinned by digest in the [release notes](docs/R
 - The rebuild procedure for the finished range is written out step by step in the
   [rebuild runbook](evidence/week6/rebuild-runbook.md), with a frozen baseline commit and the list of
   running images in [`evidence/week6/`](evidence/week6/README.md).
-- Each rehearsal keeps its raw evidence and a manifest with the commit, times and findings.
+- Each rehearsal keeps its raw evidence and a manifest with the commit, times and findings, and the
+  [operations guide](docs/OPERATIONS.md#2-run-a-rehearsal) describes how to run another one.
 - The paper's timeline figure is generated from that evidence by a
   [script](paper/figures/make_timeline.py), and so are the banner and results figure on this page
   ([script](scripts/make_readme_assets.py)). None of them is drawn by hand.
+
+Every raw evidence file is also published on the project site, readable in the browser, in the
+[index of all evidence](https://chpc-tech-eval.github.io/purple-teama-scc26/evidence/).
 
 **Check our numbers yourself.** After cloning the repository:
 
@@ -215,6 +221,22 @@ grep -c 'type=bad'           run-003-dryrun/evidence/truth.txt       # 12
 grep -c 'preauth'            run-003-dryrun/evidence/sshd.txt        # 12
 grep -c '"id":"5710"'        run-003-dryrun/evidence/wazuh.json      # 0
 ```
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-ops-dark.svg"><img src="docs/assets/readme/icon-ops.svg" alt="" width="22" height="22"></picture>&nbsp; Operating the range
+
+The [operations guide](docs/OPERATIONS.md) ([on the site](https://chpc-tech-eval.github.io/purple-teama-scc26/handover/operations/)) covers the
+routine jobs, each with the machine it runs on and what a good result looks like:
+
+| Job | Section |
+| --- | --- |
+| Check the range is healthy: tunnel, nodes, Argo CD, Wazuh agents, Suricata, the web platform | [Health check](docs/OPERATIONS.md#1-health-check) |
+| Run another rehearsal and keep its evidence | [Run a rehearsal](docs/OPERATIONS.md#2-run-a-rehearsal), with the [drill script](project/runs/login-drill.sh) and [evidence exporter](project/runs/export-window.py) |
+| Change something that runs in the cluster | [Change the cluster](docs/OPERATIONS.md#3-change-the-cluster) |
+| Add or rotate a credential | [Add or rotate a secret](docs/OPERATIONS.md#4-add-or-rotate-a-secret) |
+| Change a host or the cloud | [Change a host or the cloud](docs/OPERATIONS.md#5-change-a-host-or-the-cloud) |
+| Fix the problems we have already hit | [When something breaks](docs/OPERATIONS.md#6-when-something-breaks) |
+| Get a new laptop ready | [Workstation setup](docs/WORKSTATION-SETUP.md) |
+| Rebuild everything | [Rebuild runbook](evidence/week6/rebuild-runbook.md) |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-lessons-dark.svg"><img src="docs/assets/readme/icon-lessons.svg" alt="" width="22" height="22"></picture>&nbsp; Problems we hit, and what they changed
 
@@ -246,14 +268,14 @@ advance. The full list is in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-judge-dark.svg"><img src="docs/assets/readme/icon-judge.svg" alt="" width="22" height="22"></picture>&nbsp; Where to look, by judging criterion
 
-| Criterion | Start with | What you will find |
-| --- | --- | --- |
-| Presentation and communication | [Paper](paper/paper.pdf), [poster](poster/SCC_2026_UPTime.pdf), [project site](https://chpc-tech-eval.github.io/purple-teama-scc26/) | The research question, method, results and limits |
-| Repository and documentation | [Handover](docs/HANDOVER.md) | Seven questions a newcomer can answer from the repository alone |
-| Infrastructure and architecture | [Architecture and trust path](evidence/week1/architecture.md), [release notes](docs/RELEASE-NOTES.md) | Networks, nodes, firewall rules, pinned versions and image digests |
-| Technical achievement | [Rehearsal runs](project/runs/) | Detection measured against recorded ground truth, including the case that failed |
-| Reporting and reproducibility | [Rebuild runbook](evidence/week6/rebuild-runbook.md), [week-by-week evidence](evidence/) | How the range is rebuilt, what was rebuilt once, and what was not |
-| Teamwork and ownership | [Git workflow](CONTRIBUTING.md), [pull request history](https://github.com/chpc-tech-eval/purple-teama-scc26/pulls?q=is%3Apr) | Commits and pull requests from all four members; open work tracked as issues |
+| Criterion | In this repository | On the project site | What you will find |
+| --- | --- | --- | --- |
+| Presentation and communication | [Paper](paper/paper.pdf), [poster](poster/SCC_2026_UPTime.pdf) | [Paper and poster](https://chpc-tech-eval.github.io/purple-teama-scc26/paper/) | The research question, method, results and limits |
+| Repository and documentation | [Handover](docs/HANDOVER.md), [operations guide](docs/OPERATIONS.md) | [Start here](https://chpc-tech-eval.github.io/purple-teama-scc26/handover/) | Seven questions a newcomer can answer from the repository alone, and how to operate the range |
+| Infrastructure and architecture | [Architecture and trust path](evidence/week1/architecture.md), [release notes](docs/RELEASE-NOTES.md) | [Architecture](https://chpc-tech-eval.github.io/purple-teama-scc26/architecture/) | Networks, nodes, firewall rules, pinned versions and image digests |
+| Technical achievement | [Rehearsal runs](project/runs/) | [Results](https://chpc-tech-eval.github.io/purple-teama-scc26/results/) | Detection measured against recorded ground truth, including the case that failed |
+| Reporting and reproducibility | [Rebuild runbook](evidence/week6/rebuild-runbook.md), [week-by-week evidence](evidence/) | [Index of all evidence](https://chpc-tech-eval.github.io/purple-teama-scc26/evidence/) | How the range is rebuilt, and every evidence file readable in the browser |
+| Teamwork and ownership | [Git workflow](CONTRIBUTING.md), [pull request history](https://github.com/chpc-tech-eval/purple-teama-scc26/pulls?q=is%3Apr) | [Known limitations](https://chpc-tech-eval.github.io/purple-teama-scc26/handover/known-limitations/) | Commits and pull requests from all four members; what is unfinished and why |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-weeks-dark.svg"><img src="docs/assets/readme/icon-weeks.svg" alt="" width="22" height="22"></picture>&nbsp; Seven weeks at a glance
 
@@ -267,16 +289,16 @@ advance. The full list is in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 | 4 | Agent Control Plane and Hermes | Staged, not deployed | [evidence/week4](evidence/week4/README.md) |
 | 5 | Detection and forensics | Three rehearsals with ground truth; no assigned scenario | [project/runs](project/runs/) |
 | 6 | Reproducibility, paper and poster | Paper and poster done; full rebuild not executed | [evidence/week6](evidence/week6/status.md) |
-| 7 | Consolidation and handover | Complete | [evidence/week7](evidence/week7/README.md) |
+| 7 | Consolidation, handover and operations guide | Complete | [evidence/week7](evidence/week7/README.md) |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/icon-map-dark.svg"><img src="docs/assets/readme/icon-map.svg" alt="" width="22" height="22"></picture>&nbsp; Repository map
 
 | Path | Contents |
 | --- | --- |
 | [`paper/`](paper/), [`poster/`](poster/) | The technical paper (LaTeX source and PDF) and the poster |
-| [`project/runs/`](project/runs/) | The three rehearsals: manifests, raw evidence, results |
+| [`project/runs/`](project/runs/) | The three rehearsals (manifests, raw evidence, results), the drill script and the evidence exporter |
 | [`evidence/`](evidence/) | Acceptance evidence for each week |
-| [`docs/`](docs/) | Handover, release notes, limitations, workstation setup, secrets handling |
+| [`docs/`](docs/) | Handover, operations guide, release notes, limitations, workstation setup, secrets handling |
 | [`infrastructure/`](infrastructure/) | Terraform for the cloud, Ansible for the hosts |
 | [`gitops/`](gitops/) | Everything Argo CD applies to the cluster, plus the staged agent layer |
 | [`platform/`](platform/) | Source of the web platform |
