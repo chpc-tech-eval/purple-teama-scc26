@@ -12,5 +12,7 @@ kube_sysctls:
   net.ipv4.ip_forward: "1"
   net.bridge.bridge-nf-call-iptables: "1"
   net.bridge.bridge-nf-call-ip6tables: "1"
+  # OpenSearch (the Wazuh indexer) refuses to start below 262144.
+  vm.max_map_count: "262144"
 # kubectl lives on the control plane only (course rule: not on laptops, not needed on workers).
 kube_kubectl_groups: [control_plane]

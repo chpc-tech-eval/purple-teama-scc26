@@ -1,0 +1,17 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+  name: wazuh-api-cred
+  namespace: wazuh
+spec:
+  encryptedData:
+    password: AgB/b5VFhkppMPjC0f9+6VkInblKK4Gfy1P7tk/FVz3vqUYNQKKoe1dekFrKvuhCyEH1HMuZVW6q7BVsXsDV1VpcdYVmfluOycVBwOXMjOS1Lr64mmEFaDVgwkGUKcER7nd1HVs7SI3ki5axVfJgzOyQ7rj95GnX+7p7S5hN8qRsUzhVKkLN2NNTkj2YqjyHrMyxIyI72vFF2MftfxODNUla2/3pqY4j6+wBM+wZJNsEgYvldgH7f+A1asJy4LryCshkZX+ii+V6BunRZd5B8cn2zeh5ijMB4GclzmKCTng35qYIQxEukh6nsoKhGxVvZu+azTIVOuh0MIXOyW/YpltluWfynhmKvyLiZSnrRLigYr5F6Bup6U2prl3AYKJMtfMd7qDLE4nnjEGaAJ4cE7gG+xT2Vk6xzSCJYmIoUqtpvVeGu6/oWUZbyjzxrlm9v0AgDQQXVqJ5j+r83Lwk6Ec3jabtq9eDtrgQ1yLVEGGGywbYsecb0T2Se2+B9cdQmsKSsK+xz2iU1rsaHoDqdv9wdfMPHMJyIN+1Gg0oaffFWpLNKaefv+W++4T0uYTxc4PQv7hq0ofKDOcK2ZWpAOIFPdVOZuy8idqeu/XMPKFfsaBv36uCaZrzWooIY2DNV7aVQyRsF3cv+nX+dVVMOUQLGMPqX+4EuKwdoBpx3iyXjiVw07Bda4PDSZVdKnzhtXj6tlgz6A==
+    username: AgBRyWuegbI+G4Ix89ypyjHEuxUyWlOcldsgf4vNS+99ccDptmR7cfEPJ8xYoU1rKZSQtAWykjxt+uLsG7+LKNcJDGN4NLHkBWbR6iulxeqTYHT5/PwGVlnIY3siIW1MZ2MYoLM6xs17Dq+6PA5K0lGHI6Hu7rAq5xGqwQ5/WVHgOztHpZg6x6KyZRz0pEaotGbi8pqDrHcBX87SY/VzBN28fr3pWdEo33xckuikFYyFOOV/NVJfvyY3YMZNnIgx+rocxKFefJdU7KYY3jP3cAjvFjNsztNNCAq8fhSuc+sD4hNY1OpqISsq50hV4iBtPOxNyLeLRSPT88p9Ig9KGIpfakl5+WcJRqx/kIbwpBc74Qq8ycVaZSBWL+t0835N1V0XNZUf+LCzxVOk8ZAUUiXGdLUOgVpkGd50BRenpi5sMYvPwPR3zD5Ifi7s7/qT1DHxsXifV36qQ6SbryI0JFhJGzm/7FQaHwne+YMuVhB6CyJauVMOoMrb1cbCSdyaIW341VZZd2GoNGJDnKTbf2oZP6NSP5Yio48vnOhdrN1ws03gxsK6Yi1Vh9dXKDlGtMvW6N659ax7opV4DcVdNtGMPbv5MAjjIZflgQB48HfknvwwECNH+6bf8NrC/sM/E73aRWWK4Sy1Qm1/hg2ab4BHvzjP5bLnPg7MRgzdmhElLg0H8w9XlZbD+mckvv1fAJJS9jy3Zg==
+  template:
+    metadata:
+      name: wazuh-api-cred
+      namespace: wazuh
+    type: Opaque
