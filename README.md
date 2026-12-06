@@ -1,201 +1,167 @@
-# Purple Team A — Agentic Security Observability, Detection & Forensics
+# UPTime: a cloud security range you can rebuild from Git
 
-Welcome to the CHPC SCC26 student engineering programme. The first four weeks are a common platform build shared by all five teams; Week 5 applies that platform to **Purple Team A**, Week 6 produces the technical paper/poster and reproducibility evidence, and Week 7 consolidates the work.
+**Purple Team A, University of Pretoria. Student Cluster Competition 2026 (SCC26), Centre for High Performance Computing, South Africa.**
 
-## Team status (5 December 2026)
+[Project site](https://chpc-tech-eval.github.io/purple-teama-scc26/) | [Technical paper (PDF)](paper/paper.pdf) | [Poster (PDF)](poster/SCC_2026_UPTime.pdf) | [Handover](docs/HANDOVER.md) | [Known limitations](docs/KNOWN-LIMITATIONS.md)
 
-**Project site (for judges):** <https://chpc-tech-eval.github.io/purple-teama-scc26/>
+## The project in one minute
 
-**Start here:** [docs/HANDOVER.md](docs/HANDOVER.md) answers what was built, how it is rebuilt and what is incomplete.
-Paper: [paper/paper.pdf](paper/paper.pdf). Release notes: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
+When a security team says "we detected the attack in two seconds", that claim is only worth something if
+someone else can rebuild the environment and check the evidence. We set out to make that possible on a
+small scale.
 
-Where to look, and what is and is not finished. Every row links to retained evidence; nothing is claimed beyond it.
+In seven weeks, four students built a private five-node cloud on the CHPC Sebowa OpenStack platform, with
+a Kubernetes cluster, monitoring, and two independent security sensors: Wazuh watching the hosts and
+Suricata watching the network. Every layer is declared in this repository, so the range can be recreated
+from Git plus a short list of private inputs.
 
-| Area | State | Evidence |
-| --- | --- | --- |
-| Week 1: OpenStack, Terraform, Ansible, private access | Complete. Five nodes, one public port (WireGuard). Rebuilt once from Git after a provider incident. | [evidence/week1](evidence/week1/README.md) |
-| Week 2: Kubernetes, Cilium, Argo CD, Sealed Secrets, Cinder, ingress | Deployed and reconciled from `dev`. Some acceptance rows still to be filled in. | [evidence/week2](evidence/week2/README.md) |
-| Week 3: Prometheus, Grafana, Wazuh, Suricata, Student Project Platform | Deployed. Wazuh manager and Suricata run on `edge-01`; no Wazuh indexer or dashboard. | [evidence/week3](evidence/week3/README.md), [platform/DEPLOY.md](platform/DEPLOY.md) |
-| Week 4: Agent Control Plane and Hermes | **Staged, not deployed.** Manifests, policies and sealed secrets are in Git; approved images and the model endpoint were not issued. | [evidence/week4](evidence/week4/README.md), [gitops/staged](gitops/staged/README.md) |
-| Week 5: detection and forensics | Two team rehearsal runs with recorded ground truth (not an assigned scenario). | [project/runs](project/runs/) |
-| Week 6: reproducibility, paper, poster | Baseline frozen, rebuild runbook written, paper drafted from retained evidence. Full teardown and rebuild **not executed**. | [evidence/week6](evidence/week6/status.md), [paper](paper/), [poster](poster/) |
-| Week 7: consolidation and handover | Handover, release notes, limitations and workstation setup written; GitOps check added to CI. `dev` to `main` release pending review. | [evidence/week7](evidence/week7/README.md), [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) |
+We then ran scripted SSH login attempts against our own hosts, recorded exactly what the script did, and
+asked one question:
 
-Headline measured result (two rehearsals, 15 scripted SSH logins): all 12 failed attempts raised a Wazuh alert about
-1.1 s after the matching Suricata event, and none of the 3 legitimate logins did. Details and limits are in the [paper](paper/).
+> Can host and network evidence of the same activity be put back on a single timeline, using only the
+> files we kept?
 
-> [!IMPORTANT]
-> You are not expected to know every technology on day one. Build one layer, validate it, understand what owns it, then continue. The goal is competence and reproducibility—not surviving a giant command dump.
+For the cases we tested, yes. And testing it honestly exposed a detection gap we did not expect.
 
-## Project question
+## What we found
 
-> Can a student team build a reproducible, isolated cloud security range in which approved activity is observable, explainable and reconstructable from host, network, Kubernetes and agent evidence?
+| Rehearsal | What the script did | Host sensor (Wazuh) | Network sensor (Suricata) |
+| --- | --- | --- | --- |
+| [Run 1](project/runs/run-001-dryrun/), 3 Dec | 5 failed logins, user does not exist | 5 of 5 raised an attack alert | saw all 5 connections |
+| [Run 2](project/runs/run-002-dryrun/), 5 Dec | 7 failed logins (user does not exist) mixed with 3 legitimate logins | 7 of 7 failed logins alerted; 0 of 3 legitimate logins alerted | saw all 10 connections |
+| [Run 3](project/runs/run-003-dryrun/), 5 Dec | 12 failed logins (real user, wrong key) mixed with 3 legitimate logins | **0 of 12 failed logins alerted**; 0 of 3 legitimate logins alerted | saw all 15 connections |
 
-## Start here
+Three things follow from this.
 
-1. [Week 1 — OpenStack → Terraform → Ansible](week1/README.md)
-2. [Week 2 — Kubernetes substrate & GitOps](week2/README.md)
-3. [Week 3 — Observability, security & Student Project Platform](week3/README.md)
-4. [Week 4 — Agent Control Plane & Hermes](week4/README.md)
-5. [Week 5 — Controlled Security Exercise, Detection & Forensics](week5/README.md)
-6. [Week 6 — reproducibility rebuild, IEEE paper & poster](week6/README.md)
-7. [Week 7 — consolidation, handover & release](week7/README.md)
+1. **The two sensors answer different questions, and joined on time they reconstruct the incident.**
+   Suricata shows that a connection happened and when, but SSH is encrypted, so it cannot tell a failed
+   login from a good one. Wazuh gives the outcome. In runs 1 and 2 every one of the 12 failed logins
+   raised a Wazuh alert about 1.1 seconds after the matching Suricata event.
+2. **No false alarms.** Across all three runs, none of the 6 legitimate logins raised an attack alert.
+3. **A blind spot in the default rules.** When the attacker used a real username with the wrong key
+   (run 3), the SSH daemon logged all 12 attempts, but Wazuh's default ruleset raised no attack alert for
+   any of them. The evidence was collected; no rule turned it into a detection. That is the case closest
+   to a stolen or guessed username, and we only found it because every run has recorded ground truth to
+   compare against.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before making repository changes and [docs/COMMAND-LOCATIONS.md](docs/COMMAND-LOCATIONS.md) before running infrastructure/Kubernetes commands.
+Every number above can be recomputed from the files in [`project/runs/`](project/runs/). The paper covers
+runs 1 and 2; run 3 was done after the paper was written and is reported in its
+[run folder](project/runs/run-003-dryrun/).
 
-Also read [docs/UPSTREAM-REFERENCE-MAP.md](docs/UPSTREAM-REFERENCE-MAP.md) and use [docs/EXPERIMENT-PROVENANCE.md](docs/EXPERIMENT-PROVENANCE.md) from Week 3 onward.
+These are small rehearsals on our own hosts (30 login attempts in total), not an assigned scenario, and
+they do not support a general detection rate.
 
-## Programme cadence
+## What we built
 
-- Core project: six weeks, followed by Week 7 consolidation.
-- Tentative collaborative working session: **Friday 14:00–18:00**.
-- Sebowa, A100 and H200 access are separate resource domains and may have different credentials/authorisation.
-- Current expected access horizon: **15 December 2026**, subject to instructor/provider updates.
-- Discord is the live collaboration space; GitHub is the engineering system of record.
+```mermaid
+flowchart LR
+    WS["Team laptops<br/>Terraform, Ansible, kubeseal"] -->|"WireGuard VPN<br/>the only public port"| EDGE
 
-## Common five-node POC
+    subgraph CLOUD["Sebowa OpenStack project: 28 of 50 vCPU, 56 of 100 GB RAM"]
+        EDGE["edge-01<br/>VPN, firewall, DNS<br/>Wazuh manager, Suricata"]
+        LB["api-lb-01<br/>HAProxy"]
+        subgraph K8S["Kubernetes cluster"]
+            CP["k8s-cp-01<br/>control plane"]
+            W1["k8s-worker-01"]
+            W2["k8s-worker-02"]
+        end
+        EDGE --> LB --> CP
+        CP --- W1
+        CP --- W2
+    end
 
-| Role | vCPU | RAM | Storage | Purpose |
-| --- | ---: | ---: | ---: | --- |
-| `edge-01` | 4 | 10 GiB | 50 GiB | WireGuard, Pi-hole/DNS, nftables, Wazuh Manager, Suricata |
-| `api-lb-01` | 2 | 4 GiB | 25 GiB | HAProxy and stable Kubernetes API endpoint |
-| `k8s-cp-01` | 4 | 8 GiB | 30 GiB | Kubernetes control plane and cluster administration point |
-| `k8s-worker-01` | 8 | 16 GiB | 40 GiB | platform/workbench/project workloads |
-| `k8s-worker-02` | 8 | 16 GiB | 40 GiB | platform/workbench/project workloads |
-| **POC total** | **26** | **54 GiB** | **185 GiB** | excludes separate A100/H200 resources |
-
-Your team owns the final architecture. If you depart from this baseline, document the reason and the evidence supporting the change.
-
-## The operating model
-
-```text
-                    STUDENT WORKSTATION
-          Git · OpenStack CLI · Terraform · Ansible · kubeseal
-                              │
-                     provision/configure
-                              ▼
-                    SEBOWA OPENSTACK
-        edge-01 · api-lb-01 · k8s-cp-01 · workers
-                              │
-                              ▼
-                       KUBERNETES
-         Cilium · Cinder · Argo CD · Traefik · monitoring
-                   │                    │
-                   │                    └── Student Project Platform
-                   │                               │
-                   └───────────────────────────────┤
-                                                   ▼
-                                          Agent Control Plane
-                                                   │
-                                                Hermes
-                                                   │
-                                      approved remote inference
-                                           ┌───────┴───────┐
-                                           ▼               ▼
-                                         A100             H200
+    GIT["This repository"] -->|"Argo CD pulls and applies"| K8S
+    K8S -.->|"Wazuh agents report host events"| EDGE
 ```
 
-**Kubernetes administration happens from `k8s-cp-01`, not from your personal workstation.** Permanent Kubernetes application changes live in Git and are reconciled by Argo CD.
+| Layer | What it does | Built with | Where in this repository |
+| --- | --- | --- | --- |
+| Cloud | Five Rocky Linux 9 instances, two private networks, one public address | OpenStack, Terraform | [`infrastructure/terraform/`](infrastructure/terraform/) |
+| Hosts | VPN, firewall, DNS, cluster prerequisites, sensors | Ansible, WireGuard, nftables, Pi-hole | [`infrastructure/ansible/`](infrastructure/ansible/) |
+| Cluster | One control plane and two workers, networking, storage, ingress with TLS | kubeadm, Cilium, Cinder CSI, Traefik, cert-manager | [`gitops/`](gitops/) |
+| Delivery | The cluster applies whatever is merged to Git; credentials are committed only in encrypted form | Argo CD, Sealed Secrets, GitHub Actions | [`gitops/applications/`](gitops/applications/), [`.github/workflows/`](.github/workflows/) |
+| Monitoring | Metrics and dashboards for every node and workload | Prometheus, Grafana | [`gitops/resources/`](gitops/resources/) |
+| Security sensors | Host events from all five nodes; network events for all traffic crossing the edge | Wazuh, Suricata | [`infrastructure/ansible/`](infrastructure/ansible/) |
+| Application | A web platform with login and a persistent database, built and published by CI | Astro, FastAPI, PostgreSQL | [`platform/`](platform/) |
 
-## One team repository
+Design choices we would defend:
 
-You need only this repository for the student project. It contains student-sized infrastructure, Student Project Platform source/configuration, GitOps desired state, project-specific work, evidence, paper and poster material. See [docs/REPOSITORY-MODEL.md](docs/REPOSITORY-MODEL.md).
+- **One way in.** The only port open to the internet is the WireGuard VPN on `edge-01`. Everything else,
+  including SSH, is reachable only through it.
+- **The sensors sit where the traffic must pass.** Every administrative connection crosses `edge-01`, so
+  that is where the Wazuh manager and Suricata run.
+- **Git is the source of truth.** Terraform owns the cloud, Ansible owns the hosts, Argo CD owns the
+  cluster. Manual fixes on a live system are diagnosed there and then repaired in Git.
+- **No secrets in Git.** Credentials are sealed against the cluster's public certificate before they are
+  committed. A CI check rejects plaintext secrets, unpinned images and leftover placeholders.
 
-You are **not required to clone** the production `quantum-platform` repository. You are also not required to clone ACP just to operate it; use pinned instructor-approved images and configuration first.
+## Can it be reproduced?
 
-## Weeks 1–4: common platform qualification
+- The cloud and host layers **were rebuilt from this repository once**, after a provider incident in
+  week 1.
+- The rebuild procedure for the finished range is written out step by step in the
+  [rebuild runbook](evidence/week6/rebuild-runbook.md), with a frozen baseline commit and the list of
+  running images in [`evidence/week6/`](evidence/week6/README.md).
+- Each rehearsal keeps its raw evidence (SSH daemon log, Wazuh alerts, Suricata events, the script's own
+  record of what it did) and a [manifest](project/runs/run-003-dryrun/manifest.yaml) with the commit,
+  times and findings.
+- The paper's timeline figure is generated from that evidence by a
+  [script in the repository](paper/figures/make_timeline.py), not drawn by hand.
 
-| Week | Goal | Exit gate |
+## What is not finished
+
+We would rather say this here than have it found.
+
+| Item | State | Why |
 | --- | --- | --- |
-| 1 | OpenStack → Terraform → Ansible | five-node POC reproducibly provisioned and host bootstrap validated |
-| 2 | Kubernetes + GitOps | 1 CP + 2 workers, Cilium, Cinder, Argo, Sealed Secrets, Traefik/TLS |
-| 3 | observability/security + Student Project Platform | live metrics, fresh Wazuh/Suricata evidence and authenticated browser platform with persistent DB |
-| 4 | ACP + Hermes | Student Platform → ACP → evidence → Hermes → approved remote model → persistent history |
+| AI agent layer (Agent Control Plane and Hermes, week 4) | Written, reviewed and [staged in Git](gitops/staged/README.md), but not deployed | The approved container images and model endpoint were not issued to us, and we chose not to substitute unapproved ones |
+| Full teardown and rebuild of the finished range (week 6) | Runbook written, not executed | The cluster was in use for the rehearsals up to the deadline, and Kubernetes storage volumes are not owned by Terraform |
+| Assigned security scenario (week 5) | Not run | No scenario was issued, so we designed and ran three rehearsals of our own |
+| Fix for the run 3 blind spot | Identified, not built | The next step is a custom Wazuh rule for repeated rejected keys, followed by a fourth run to test it |
 
-## Week 5 — Purple Team A
+The full list, including every manual step we found and what became of it, is in
+[Known limitations](docs/KNOWN-LIMITATIONS.md).
 
-Run the first controlled security exercise against the separately authorised peer range, collect Wazuh/Suricata/Prometheus evidence, reconstruct the incident timeline, and produce an ACP/Hermes-assisted report. The instructor supplies the secret exercise brief and authorisation boundary. Roles rotate; this repository is not permanently “red” or “blue”.
+## Where to look, by judging criterion
 
-Minimum project evidence:
+| Criterion | Start with | What you will find |
+| --- | --- | --- |
+| Presentation and communication | [Paper](paper/paper.pdf), [poster](poster/SCC_2026_UPTime.pdf), [project site](https://chpc-tech-eval.github.io/purple-teama-scc26/) | The research question, method, results and limits |
+| Repository and documentation | [Handover](docs/HANDOVER.md) | Seven questions a newcomer can answer from the repository alone |
+| Infrastructure and architecture | [Architecture and trust path](evidence/week1/architecture.md), [release notes](docs/RELEASE-NOTES.md) | Networks, nodes, firewall rules, pinned versions and image digests |
+| Technical achievement | [Rehearsal runs](project/runs/) | Detection measured against recorded ground truth, including the case that failed |
+| Reporting and reproducibility | [Rebuild runbook](evidence/week6/rebuild-runbook.md), [week-by-week evidence](evidence/) | How the range is rebuilt, what was rebuilt once, and what was not |
+| Teamwork and ownership | [Git workflow](CONTRIBUTING.md), [pull request history](https://github.com/chpc-tech-eval/purple-teama-scc26/pulls?q=is%3Apr) | Commits and pull requests from all four members; open work tracked as issues |
 
-- At least one approved scenario producing both host and network evidence.
-- Wazuh and Suricata detections correlated on a common timeline.
-- A human-reviewed ACP/Hermes incident explanation grounded in retained evidence.
-- Documented false positives, false negatives and telemetry gaps.
-- A clean reset/replay path that does not require attacking any system outside the authorised ranges.
+## Seven weeks at a glance
 
-## Week 6 — publication + reproducibility
+| Week | Goal | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | Cloud foundation: OpenStack, Terraform, Ansible, private access | Complete | [evidence/week1](evidence/week1/README.md) |
+| 2 | Kubernetes and GitOps: Cilium, Argo CD, Sealed Secrets, storage, ingress | Complete | [evidence/week2](evidence/week2/README.md) |
+| 3 | Monitoring, security sensors and the web platform | Complete | [evidence/week3](evidence/week3/README.md), [platform/DEPLOY.md](platform/DEPLOY.md) |
+| 4 | Agent Control Plane and Hermes | Staged, not deployed | [evidence/week4](evidence/week4/README.md) |
+| 5 | Detection and forensics | Three rehearsals with ground truth | [project/runs](project/runs/) |
+| 6 | Reproducibility, paper and poster | Paper and poster done; full rebuild not executed | [evidence/week6](evidence/week6/status.md) |
+| 7 | Consolidation and handover | Complete | [evidence/week7](evidence/week7/README.md) |
 
-Week 6 is not “show the cluster that has survived since Week 2”. You must demonstrate that the system can be reconstructed from its declared sources and protected inputs.
+## Repository map
 
-Deliverables:
-
-- a **3–5 page, two-column IEEE-style technical paper** using the scaffold under [`paper/`](paper/README.md);
-- a high-quality technical poster using [`poster/`](poster/README.md);
-- a short live demonstration;
-- a tear-down/rebuild or instructor-approved equivalent reproducibility exercise;
-- exact Git SHAs, image digests, configuration/experiment identifiers and acceptance evidence;
-- an honest limitations/failure section.
-
-## Week 7 — consolidation
-
-Use Week 7 to fix documentation revealed by the rebuild, close/triage issues, remove stale resources and secrets, prepare clean upstream contributions where appropriate, and merge the reviewed `dev` release state into protected `main`.
-
-## Four student roles
-
-| Primary role | Ownership |
+| Path | Contents |
 | --- | --- |
-| **Infrastructure deployment** | OpenStack, Terraform, networking, security groups, DNS/firewall design |
-| **Cloud automation** | Ansible, Kubernetes bootstrap, Cilium, Cinder |
-| **CI/CD, telemetry & security** | GitHub Actions, Argo CD, Prometheus/Grafana, Wazuh, Suricata |
-| **Frontend, agents & project specialisation** | Student Project Platform, ACP/Hermes integration and Week-5 work |
+| [`paper/`](paper/), [`poster/`](poster/) | The technical paper (LaTeX source and PDF) and the poster |
+| [`project/runs/`](project/runs/) | The three rehearsals: manifests, raw evidence, results |
+| [`evidence/`](evidence/) | Acceptance evidence for each week |
+| [`docs/`](docs/) | Handover, release notes, limitations, workstation setup, secrets handling |
+| [`infrastructure/`](infrastructure/) | Terraform for the cloud, Ansible for the hosts |
+| [`gitops/`](gitops/) | Everything Argo CD applies to the cluster, plus the staged agent layer |
+| [`platform/`](platform/) | Source of the web platform |
+| [`website/`](website/) | Source of the project site |
+| `week1/` to `week7/` | The weekly instructions we were given ([programme brief](docs/PROGRAMME-BRIEF.md)) |
 
-These are starting responsibilities, not silos. Rotate ownership after major milestones and make sure every team member can explain the full architecture.
+## Team
 
-## Engineering rules
+Ayush Beekum, Shavir Vallabh, Diya Narotam, Tafara Katsande. University of Pretoria.
 
-1. **No plaintext secrets in Git.**
-2. **No `kubectl` or Argo administration from personal workstations.** Use `k8s-cp-01`.
-3. **No permanent `kubectl edit` fixes.** Diagnose imperatively; repair desired state in Git.
-4. **No direct student pushes to protected `main` or `dev`.** Use short-lived branches and PRs.
-5. **Do not treat Argo `Synced`, a green pod, or a successful Terraform command as end-to-end proof.** Validate the user/service outcome.
-6. **Record evidence as you work.** Do not try to reconstruct six weeks of provenance on submission day.
-7. **GPU access is separate from Sebowa.** Never assume Kubernetes has direct ownership of A100/H200 hardware unless the instructor explicitly configures it that way.
-
-## Reference repositories
-
-These are reference/upstream implementations, not mandatory student checkouts:
-
-- `nyameko/infra-hpc-qc-k8s` — instructor/reference infrastructure architecture and deeper tutorials;
-- `nyameko/quantum-platform` — production portal architecture **for reference only**; students use Student Project Platform;
-- `nyameko/agent-control-plane` — upstream ACP/Hermes source and immutable images;
-- `nyameko/quantum-workflows` — reference for immutable runners, structured results and provenance discipline;
-- `chpc-tech-eval/scc` — teaching/tutorial style and HPC learning lineage.
-
-When the instructor announces a tested version/image, record it. Avoid silently mixing different weekly baselines across team members.
-
-## What success looks like
-
-A successful team can explain and reproduce this chain:
-
-```text
-Git / Terraform / Ansible
-          ↓
-OpenStack infrastructure
-          ↓
-Kubernetes + Cilium + Cinder
-          ↓
-GitHub + Argo CD
-          ↓
-observability + security evidence
-          ↓
-Student Project Platform
-          ↓
-Agent Control Plane + Hermes
-          ↓
-project-specific result
-          ↓
-paper/poster with traceable evidence
-```
-
-Keep calm, ask good questions, validate one layer at a time, and leave the repository better than you found it.
+To work on the range yourself, start with [workstation setup](docs/WORKSTATION-SETUP.md) and the
+[Git workflow](CONTRIBUTING.md).
