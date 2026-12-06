@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Register">
+  <h1>Create an account</h1>
+  <p class="muted">Purple Team A</p>
+  <form id="register" class="card">
+    <label for="display_name">Display name</label>
+    <input id="display_name" type="text" required maxlength="80" autocomplete="name" />
+    <label for="email">Email</label>
+    <input id="email" type="email" required maxlength="254" autocomplete="username" />
+    <label for="password">Password (12 characters or more)</label>
+    <input id="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" />
+    <label for="invite_code">Invite code (if your team set one)</label>
+    <input id="invite_code" type="password" maxlength="128" autocomplete="off" />
+    <button type="submit">Register</button>
+    <p id="msg" class="msg" role="status"></p>
+    <p class="muted">Already registered? <a href="/">Sign in</a></p>
+  </form>
+</Base>
+
+<script>
+  import { api, errorText } from '../scripts/api.js';
+  const msg = document.getElementById('msg');
+  document.getElementById('register').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'msg'; msg.textContent = 'Creating account…';
+    const r = await api('/register', { method: 'POST', body: {
+      display_name: document.getElementById('display_name').value,
+      email: document.getElementById('email').value,
+      password: document.getElementById('password').value,
+      invite_code: document.getElementById('invite_code').value } });
+    if (r.ok) { location.assign('/dashboard/'); return; }
+    msg.className = 'msg error'; msg.textContent = errorText(r);
+  });
+</script>

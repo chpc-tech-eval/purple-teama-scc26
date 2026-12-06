@@ -1,0 +1,19 @@
+- name: Check whether this node has already joined
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubeadm_kubelet_conf
+
+- name: Create a short-lived join command on the control plane
+  ansible.builtin.command: kubeadm token create --ttl 15m --print-join-command
+  delegate_to: "{{ groups['control_plane'][0] }}"
+  register: kubeadm_join_command
+  changed_when: true
+  no_log: true
+  when: not kubeadm_kubelet_conf.stat.exists
+
+- name: Join the node to the cluster
+  ansible.builtin.command: "{{ kubeadm_join_command.stdout }} --node-name {{ inventory_hostname }} --cri-socket {{ kubeadm_cri_socket }}"
+  args:
+    creates: /etc/kubernetes/kubelet.conf
+  no_log: true
+  when: not kubeadm_kubelet_conf.stat.exists

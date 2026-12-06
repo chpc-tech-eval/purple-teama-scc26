@@ -1,0 +1,30 @@
+# Week 3 Part C: Student Project Platform (PostgreSQL + API + frontend + ingress).
+# Needs the SealedSecret `student-platform` in this namespace (see gitops/templates) and the
+# image digests filled in. Depends on: cinder-csi, traefik, cert-manager-config.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: student-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+    targetRevision: dev
+    path: gitops/resources/student-platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: student-platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m

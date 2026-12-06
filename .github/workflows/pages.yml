@@ -1,0 +1,33 @@
+# Builds the documentation site (MkDocs Material) and publishes it to GitHub Pages.
+# One-time repository setting: Settings -> Pages -> Source: "Deploy from a branch", branch gh-pages, folder / (root).
+name: pages
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install MkDocs Material
+        run: pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.6,<10" "pymdown-extensions>=10"
+      - name: Assemble page sources from the repository
+        env:
+          SITE_REF: ${{ github.ref_name }}
+        run: python website/build.py
+      - name: Build in strict mode (a broken link fails the build)
+        run: mkdocs build --strict
+      - name: Publish to the gh-pages branch
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./website/_site
+          force_orphan: true

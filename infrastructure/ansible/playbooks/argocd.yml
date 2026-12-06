@@ -1,0 +1,19 @@
+# Week 2 Part D: bootstrap Argo CD + Sealed Secrets (README steps 10-12).
+# Runs on k8s-cp-01 only, as the admin user: the kubeconfig never leaves that host.
+# Ansible stops at the root Application; everything after that is Git + Argo CD.
+- name: Bootstrap Argo CD, Sealed Secrets and the root Application
+  hosts: control_plane
+  tags: [bootstrap]
+  tasks:
+    - name: Run the argocd role
+      ansible.builtin.include_role:
+        name: argocd
+
+- name: Export the Sealed Secrets PUBLIC certificate to the workstation
+  hosts: control_plane
+  tags: [cert]
+  tasks:
+    - name: Fetch the public certificate
+      ansible.builtin.include_role:
+        name: argocd
+        tasks_from: fetch_cert

@@ -1,0 +1,87 @@
+RUN-003 DRY-RUN RESULTS  (practice run, NOT the instructor scenario)
+=====================================================================
+Covers issue #28 (valid username, wrong credential, repeated-failure rule)
+and issue #29 (10-minute baseline, Prometheus export).
+
+WHAT WE DID
+  15 SSH attempts, k8s-cp-01 (10.20.20.11) -> edge-01 (10.20.10.10)
+    12 BAD  : valid user scc26-good offering a WRONG key (scc26_wrong)
+     3 GOOD : valid user scc26-good with the right key (attempts 3, 8, 13)
+  Own team hosts only. Ground truth recorded by the script (truth.txt).
+  "Wrong password" cannot be tested literally: password login is disabled
+  on edge-01 (publickey only), so a wrong key is the equivalent case.
+
+TIMES (UTC)
+  baseline_start   2026-12-05T17:22:34Z
+  scenario_start   2026-12-05T17:32:34Z   (first attempt 17:32:35Z)
+  scenario_end     2026-12-05T17:33:38Z
+  Baseline length  10 min 00 s  (meets the 10-15 min requirement)
+  Drill length     64 s
+
+HEADLINE RESULTS
+  Bad attempts that raised a Wazuh attack-level alert : 0 of 12
+  False negatives (host side)                         : 12 of 12
+  False positives                                     : 0 (good logins gave rule 5715, level 3, info only)
+  Repeated-failure / correlation rule fired           : NO
+  Wazuh alerts during the 10-min baseline             : 0
+  T_detect                                            : n/a (nothing detected)
+
+WAZUH RULES THAT FIRED DURING THE RUN (42 alerts in total)
+   30  86601  L3  Suricata alert: ET INFO OpenSSH CVE-2024-6409 (informational)
+    6  5501   L3  PAM: Login session opened
+    3  5715   L3  sshd: authentication success
+    3  5502   L3  PAM: Login session closed
+  No failed-login rule (such as 5710) and no brute-force/repeated-failure rule.
+
+WHAT EACH SOURCE SHOWED
+  sshd log   : all 12 bad attempts ARE logged, each as
+               "Connection closed by authenticating user scc26-good <ip> port N [preauth]".
+               The 3 good ones are "Accepted publickey". No "Failed" or
+               "Invalid user" line, because an unauthorised key is rejected quietly.
+  Wazuh      : no alert for any of the 12 bad attempts. The evidence is in the
+               log but no rule turned it into an attack alert.
+  Suricata   : 15 ssh events (one per attempt), 4 flow events, 30 alert events
+               (CVE-2024-6409 info alert, twice per connection). It sees every
+               connection but cannot tell good from bad (SSH is encrypted).
+
+COMPARISON WITH RUN-002 (same hosts, same Wazuh)
+  nonexistent user (run-002)       : 7 of 7 bad attempts alerted (rule 5710)
+  valid user, wrong key (run-003)  : 0 of 12 bad attempts alerted
+  Same activity class (failed SSH login), very different detection.
+
+PROMETHEUS (issue #29)
+  Exported for 17:22:34Z-17:33:38Z, step 15 s: up (27130 B),
+  node_load1 (4322 B), node_memory_MemAvailable_bytes (5293 B).
+  Stored with the run in evidence/prom-*.json. NOT yet analysed, so no
+  claim is made yet about whether platform metrics changed during the run.
+
+LIMITATIONS
+  1. Practice run on own hosts, not the instructor scenario. n = 15.
+  2. alerts.json only holds rules at level 3 or above (default). A lower-level
+     rule may have matched silently. Not checked (see next steps).
+  3. Password-based failures ("Failed password") were not tested because
+     password login is disabled, so that case is still unknown.
+  4. Repeated-failure rules normally count individual failed-login alerts.
+     None existed here, so there was nothing to count. Not confirmed against
+     the rule definitions.
+  5. Prometheus data exported but not analysed.
+
+PAPER SENTENCE (issue #28, replaces the old limitation)
+  "A valid username presenting an unauthorised key produced a logged sshd
+   event on every attempt (12/12) but no Wazuh attack-level alert and no
+   repeated-failure alert, in contrast to non-existent usernames (7/7
+   alerted). The detection gap lies between sshd logging and Wazuh's default
+   ruleset, not in log collection."
+
+NEXT STEPS
+  - Optional: check whether a level 0-2 rule matched, with
+    sudo /var/ossec/bin/wazuh-logtest (paste one "Connection closed by
+    authenticating user" line from sshd.txt).
+  - Candidate fix for the team: a local Wazuh rule that alerts on repeated
+    "Connection closed by authenticating user ... [preauth]" from one source,
+    deployed through the Ansible wazuh_manager role and tested in a run-004.
+
+EVIDENCE FILES
+  project/runs/run-003-dryrun/evidence/: sshd.txt, wazuh.json,
+  wazuh-baseline.json, suricata.json, truth.txt, times.txt, prom-up.json,
+  prom-node_load1.json, prom-node_memory_MemAvailable_bytes.json

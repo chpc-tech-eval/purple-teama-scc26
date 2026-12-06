@@ -1,0 +1,9 @@
+# Week 2 Part C: install the pod network (README steps 7-9, install half).
+# Runs on k8s-cp-01 only, as the admin user, because the kubeconfig lives there.
+# Validation (cilium connectivity test) is run by hand; see evidence/week2/.
+- name: Install Cilium
+  hosts: control_plane
+  tasks:
+    - name: Run the cilium role
+      ansible.builtin.include_role:
+        name: cilium

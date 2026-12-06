@@ -1,0 +1,28 @@
+# Smoke test for DNS -> TLS -> Traefik -> Service -> Pod, and the Git change / drift exercise (step 19).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ingress-smoke
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+    targetRevision: dev
+    path: gitops/resources/ingress-smoke
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ingress-smoke
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m

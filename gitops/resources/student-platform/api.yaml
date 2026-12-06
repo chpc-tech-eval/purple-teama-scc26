@@ -1,0 +1,76 @@
+# Student Platform API. Image reference: set the digest recorded by the CI job summary.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1                # login throttling is in-memory, so keep one replica for the POC
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      # If the GHCR package is private, create a SealedSecret of type kubernetes.io/dockerconfigjson
+      # named ghcr-pull (read-only token) and uncomment:
+      imagePullSecrets: [{name: ghcr-pull}]
+      containers:
+        - name: api
+          image: ghcr.io/chpc-tech-eval/purple-teama-scc26/student-platform-api@sha256:c7b82033eb86d1752b50b6f44d7a94cda810ede2744747a6403190d9615ddd39
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: DB_HOST, value: postgres}
+            - {name: DB_NAME, value: platform}
+            - {name: DB_USER, value: platform}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: student-platform, key: postgres-password}
+            - name: REGISTRATION_CODE
+              valueFrom:
+                secretKeyRef: {name: student-platform, key: registration-code, optional: true}
+            - {name: TEAM_NAME, value: "Purple Team A"}
+            - {name: TEAM_SLUG, value: purple-teama-scc26}
+            - {name: COOKIE_SECURE, value: "true"}
+            # The browser sends the NodePort in its Origin header; list every URL people use.
+            - {name: ALLOWED_ORIGINS, value: "https://platform.purple-teama.scc26.lan:30443,https://platform.purple-teama.scc26.lan"}
+            - {name: PROMETHEUS_URL, value: "http://prometheus-server.monitoring.svc.cluster.local"}
+          startupProbe:
+            httpGet: {path: /api/health, port: http}
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /api/ready, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /api/health, port: http}
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 384Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector: {app: api}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

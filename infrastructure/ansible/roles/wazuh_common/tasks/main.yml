@@ -1,0 +1,15 @@
+- name: Import the Wazuh package signing key
+  ansible.builtin.rpm_key:
+    key: "{{ wazuh_repo_gpgkey }}"
+    state: present
+
+# enabled: false on purpose: a routine `dnf update` must never move Wazuh ahead of the manager.
+# Wazuh packages are installed explicitly with enablerepo=wazuh at the pinned version.
+- name: Configure the Wazuh repository (disabled by default)
+  ansible.builtin.yum_repository:
+    name: wazuh
+    description: Wazuh repository
+    baseurl: "{{ wazuh_repo_baseurl }}"
+    gpgcheck: true
+    gpgkey: "{{ wazuh_repo_gpgkey }}"
+    enabled: false

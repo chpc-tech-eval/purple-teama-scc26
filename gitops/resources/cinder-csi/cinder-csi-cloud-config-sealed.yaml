@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: cinder-csi-cloud-config
+  namespace: kube-system
+spec:
+  encryptedData:
+    cloud.conf: AgBxmzQ2Irloc1QWqrqmLNU/oIz+ux94YuRN98ccjen6fcZrY/8YLyj6HS43L8MOCiPJJcPCBMO3+lIBLT9cwLxfgm37RZJD9ou7t3uVJ2git6TeGd2XaZMigd3DkZh4JkFkeAoIaxRBrb+dNSysZZZKcHDYiW9BjWC0gjYnuM2dmwnWTTv+fvDMdIJ6yZ58OljXvESGbc8svAApdhZ7ZCwTgpN25f+3Mpldj9Z4sIpgHYQyJsmjr1sF2IG6Woe/rDu62VqK0zvcsj2RcT71QJLkrSKf5ozbXns2HECW+74Lb9ajqLBgqe3XLjCAsLQRbFraHtfBnR3CwRq69Fr+sJqru1m/pU9qi4uFOyu9aU/MskBmKpzrL7Mt324VW+Eb0mg3T/gwgjdFSaAvvFADT+Yudp3tqmD4VXuaIVYWKDIXLZ5I2M4IVMhW/kDWjqdKCcTAZEp3ByHLbO8YO3dYBkdH49HlCwMd35Yupi6q5Vycw8mFUhVh+N7vF4e0mvVMpTC0HsCOoblM/nmttRMnpc3C9r7H7V7jIm5lgMbYOm1gaEhtfB/ldmDuNnHPBLgRHowUEgKUOje4iO9kmEJzLhr6zxSu83IPC613bRJHntYdLoao5NBM++OooeBWSqyFjYpYmdf+T50W9ev2SRY2zDR8PmRmfx9uc7/sgtJ3PjTqOInQKMGIqjwrfNYHJK8L4/5/4kYv9p9nUlGlwZWtL0p7eF7HN07u8+g9r0ppJBnJy+miYafSD8pB2raUeWUzDvdrQxYG+4dV3SHrHUKD5yRyyLwFyYKvBifQ3V5S0S1zoRB1KQj4+f2DnTahP8e2NDfvsdMJD519NWoORnhKCbg733xJgcJjOPyKsBP+yt2kHKVqGfPZWewQs3XOkAViWsvXJ2enAmE/9csnOstqNKtKzX45iiqyAGGnzMYgta1wHhmL4Ze2eFYRXSH0NI+/eWsVtm/yT1elxAGqvWiz9qR3iKs0ByoPc7xT0wQz9RjpwTJeZsQEGdA4PgWDdAyAZRAoqq9E1uPoC9BvPBCi3J2Tab677C1HGvgP8UpF//glzbXG/YcISMqdvkX9fV3BqUQNnf4C/6XOMcK0cKmLGn8=
+  template:
+    metadata:
+      name: cinder-csi-cloud-config
+      namespace: kube-system
+    type: Opaque

@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: marker-pvc
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: cinder-default
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Deployment (not a bare Pod) so that deleting the pod makes Kubernetes recreate it on its own.
+# Recreate strategy: a ReadWriteOnce Cinder volume can only attach to one node at a time.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: marker
+  template:
+    metadata:
+      labels:
+        app: marker
+    spec:
+      containers:
+        - name: marker
+          image: docker.io/library/busybox:1.37.0
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: marker-pvc

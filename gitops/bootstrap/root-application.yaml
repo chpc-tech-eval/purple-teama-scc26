@@ -1,0 +1,21 @@
+# Root "app of apps". Applied once by Ansible (playbooks/argocd.yml) from k8s-cp-01.
+# After that Argo CD manages everything under gitops/applications/ from this repository.
+# Deliberately NO resources-finalizer: deleting the root must never cascade-delete every child app.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+    targetRevision: dev
+    path: gitops/applications
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

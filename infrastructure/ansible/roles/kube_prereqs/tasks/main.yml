@@ -1,0 +1,80 @@
+- name: Disable swap for the running system
+  ansible.builtin.command: swapoff -a
+  changed_when: true
+  when: ansible_facts['swaptotal_mb'] | int > 0
+
+- name: Remove swap entries from /etc/fstab
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#\n].*\sswap\s.*)$'
+    replace: '# \1'
+
+- name: Load kernel modules at boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/kubernetes.conf
+    content: "{{ kube_kernel_modules | join('\n') }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Load kernel modules now
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ kube_kernel_modules }}"
+
+- name: Set kernel networking sysctls
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-kubernetes.conf
+    state: present
+    reload: true
+  loop: "{{ kube_sysctls | dict2items }}"
+
+- name: Add the Kubernetes package repository
+  ansible.builtin.copy:
+    dest: /etc/yum.repos.d/kubernetes.repo
+    content: |
+      # Managed by Ansible.
+      [kubernetes]
+      name=Kubernetes
+      baseurl={{ kube_repo_baseurl }}
+      enabled=1
+      gpgcheck=1
+      gpgkey={{ kube_repo_gpgkey }}
+      exclude=kubelet kubeadm kubectl cri-tools kubernetes-cni
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install kubelet, kubeadm and cri-tools at the pinned version
+  ansible.builtin.dnf:
+    name:
+      - "kubelet-{{ kube_version }}"
+      - "kubeadm-{{ kube_version }}"
+      - cri-tools
+    state: present
+    disable_excludes: kubernetes
+
+- name: Install kubectl on the control plane only
+  ansible.builtin.dnf:
+    name: "kubectl-{{ kube_version }}"
+    state: present
+    disable_excludes: kubernetes
+  when: group_names | intersect(kube_kubectl_groups) | length > 0
+
+- name: Point crictl at containerd
+  ansible.builtin.copy:
+    dest: /etc/crictl.yaml
+    content: |
+      runtime-endpoint: unix:///run/containerd/containerd.sock
+      image-endpoint: unix:///run/containerd/containerd.sock
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable kubelet (kubeadm starts it)
+  ansible.builtin.service:
+    name: kubelet
+    enabled: true

@@ -1,0 +1,43 @@
+- name: Refuse to run without an explicit pod CIDR
+  ansible.builtin.assert:
+    that:
+      - kubeadm_pod_cidr is defined
+      - kubeadm_pod_cidr | length > 0
+    fail_msg: "Set kubeadm_pod_cidr in inventories/private/group_vars/all.yml (it cannot be changed later without a rebuild)."
+
+- name: Check whether this cluster is already initialised
+  ansible.builtin.stat:
+    path: /etc/kubernetes/admin.conf
+  register: kubeadm_admin_conf
+
+- name: Write the kubeadm configuration
+  ansible.builtin.template:
+    src: kubeadm-config.yaml.j2
+    dest: "{{ kubeadm_config_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+  when: not kubeadm_admin_conf.stat.exists
+
+- name: Initialise the control plane through the stable API endpoint
+  ansible.builtin.command: "kubeadm init --config {{ kubeadm_config_path }}"
+  args:
+    creates: /etc/kubernetes/admin.conf
+  register: kubeadm_init_result
+
+- name: Create the administrator's .kube directory
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/.kube"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+
+- name: Install the administrator kubeconfig on the control-plane host only
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "/home/{{ ansible_user }}/.kube/config"
+    remote_src: true
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"

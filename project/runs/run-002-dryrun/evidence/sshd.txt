@@ -1,0 +1,23 @@
+2026-12-05T12:23:14+0200 edge-01 sshd[101768]: Invalid user scc26-dryrun from 10.20.20.11 port 57746
+2026-12-05T12:23:14+0200 edge-01 sshd[101768]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 57746 [preauth]
+2026-12-05T12:23:18+0200 edge-01 sshd[101770]: Invalid user scc26-dryrun from 10.20.20.11 port 57754
+2026-12-05T12:23:18+0200 edge-01 sshd[101770]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 57754 [preauth]
+2026-12-05T12:23:23+0200 edge-01 sshd[101772]: Accepted publickey for scc26-good from 10.20.20.11 port 57786 ssh2: ED25519 SHA256:SH/kuHllHcQnJPgmoZd7Qgw+8GVYupn1KgSfVKtRAGs
+2026-12-05T12:23:23+0200 edge-01 sshd[101772]: pam_unix(sshd:session): session opened for user scc26-good(uid=1001) by scc26-good(uid=0)
+2026-12-05T12:23:23+0200 edge-01 sshd[101772]: pam_unix(sshd:session): session closed for user scc26-good
+2026-12-05T12:23:27+0200 edge-01 sshd[101810]: Invalid user scc26-dryrun from 10.20.20.11 port 57796
+2026-12-05T12:23:27+0200 edge-01 sshd[101810]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 57796 [preauth]
+2026-12-05T12:23:31+0200 edge-01 sshd[101812]: Invalid user scc26-dryrun from 10.20.20.11 port 39920
+2026-12-05T12:23:31+0200 edge-01 sshd[101812]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 39920 [preauth]
+2026-12-05T12:23:35+0200 edge-01 sshd[101816]: Accepted publickey for scc26-good from 10.20.20.11 port 39934 ssh2: ED25519 SHA256:SH/kuHllHcQnJPgmoZd7Qgw+8GVYupn1KgSfVKtRAGs
+2026-12-05T12:23:35+0200 edge-01 sshd[101816]: pam_unix(sshd:session): session opened for user scc26-good(uid=1001) by scc26-good(uid=0)
+2026-12-05T12:23:36+0200 edge-01 sshd[101816]: pam_unix(sshd:session): session closed for user scc26-good
+2026-12-05T12:23:40+0200 edge-01 sshd[101852]: Invalid user scc26-dryrun from 10.20.20.11 port 38564
+2026-12-05T12:23:40+0200 edge-01 sshd[101852]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 38564 [preauth]
+2026-12-05T12:23:44+0200 edge-01 sshd[101854]: Invalid user scc26-dryrun from 10.20.20.11 port 38570
+2026-12-05T12:23:44+0200 edge-01 sshd[101854]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 38570 [preauth]
+2026-12-05T12:23:48+0200 edge-01 sshd[101860]: Accepted publickey for scc26-good from 10.20.20.11 port 38578 ssh2: ED25519 SHA256:SH/kuHllHcQnJPgmoZd7Qgw+8GVYupn1KgSfVKtRAGs
+2026-12-05T12:23:48+0200 edge-01 sshd[101860]: pam_unix(sshd:session): session opened for user scc26-good(uid=1001) by scc26-good(uid=0)
+2026-12-05T12:23:48+0200 edge-01 sshd[101860]: pam_unix(sshd:session): session closed for user scc26-good
+2026-12-05T12:23:52+0200 edge-01 sshd[101898]: Invalid user scc26-dryrun from 10.20.20.11 port 43064
+2026-12-05T12:23:52+0200 edge-01 sshd[101898]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 43064 [preauth]

@@ -1,0 +1,8 @@
+# Adapted from the Week-4 upstream reference nyameko/infra-hpc-qc-k8s (argocd/resources/agent-control-plane).
+# Wave -4: the namespace exists before anything is placed in it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-control-plane
+  annotations:
+    argocd.argoproj.io/sync-wave: '-4'

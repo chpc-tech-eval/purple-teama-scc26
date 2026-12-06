@@ -1,0 +1,4 @@
+- name: Restart suricata
+  ansible.builtin.systemd_service:
+    name: suricata
+    state: restarted

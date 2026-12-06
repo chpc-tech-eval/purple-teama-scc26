@@ -1,0 +1,7 @@
+# Pinned runtime dependencies (each version was >= 14 days old when chosen).
+fastapi==0.163.1
+uvicorn==0.54.0
+pydantic==2.14.3
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+prometheus-client==0.26.0

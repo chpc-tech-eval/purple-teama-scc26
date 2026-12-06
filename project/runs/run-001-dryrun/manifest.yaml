@@ -1,0 +1,74 @@
+schema_version: '1.0'
+run_id: run-001-dryrun
+project: purple-teama-scc26
+purpose: dry-run practice
+
+scenario:
+  id: dryrun-failed-ssh-001     
+  team_role: self-test (both sides)
+  description: 5 failed SSH logins with a nonexistent user (scc26-dryrun), k8s-cp-01 -> edge-01
+
+source:
+  repository: https://github.com/chpc-tech-eval/purple-teama-scc26
+  commit: 941dad13571ab59d59639e40052787cea0317156
+  dirty: false
+
+software:
+  images:
+    student_platform: n/a for this dry-run
+    acp_api: n/a (Week 4 not accepted yet)
+    hermes_worker: n/a (Week 4 not accepted yet)
+
+authorised_scope:
+  source: k8s-cp-01
+  target: edge-01
+  notes: team-owned hosts only, no peer range, no external targets
+
+timing:                         # all UTC, RFC3339
+  baseline_start: "2026-12-03T12:42:11Z"
+  baseline_end: "2026-12-03T12:47:00Z"     # about 4 min 49 s
+  scenario_start: "2026-12-03T12:47:00Z"
+  scenario_end: "2026-12-03T12:47:23Z"     # first attempt logged at 12:47:07Z
+
+expected_evidence: [host, network]
+# expected: sshd log + Wazuh alerts (host); Suricata ssh events (network)
+
+actual_evidence:                # verify file names match your evidence folder
+  wazuh:
+    - "evidence/wazuh-clean.json: rule 5710 x5, alert ids 1796302028.162415, 1796302032.168155, 1796302036.176327, 1796302038.179631, 1796302042.185371"
+  suricata:
+    - "evidence/suricata-clean.json: captured, NOT analysed for this run (see run-002 for the analysed network evidence)"
+  prometheus: n/a
+  host_logs:
+    - "evidence/sshd-clean.txt: 5 invalid-user attempts from 10.20.20.11 (local time UTC+2)"
+
+detections:
+  first_detection_utc: "2026-12-03T12:47:08.202Z"   # first Wazuh rule 5710 alert
+  correct_interpretation_utc: n/a                   # self-run drill, interpretation known in advance
+  containment_utc: n/a
+  recovery_utc: n/a
+
+metrics:
+  T_detect: "1.2 s from first attempt (12:47:07Z); 8.2 s from scenario_start (12:47:00Z, includes ~7 s before the first attempt)"
+  T_identify: n/a
+  T_contain: n/a
+  T_recover: n/a
+
+findings:
+  false_positives: []           # none observed
+  false_negatives: []           # none on the host side: 5 attempts -> 5 Wazuh alerts
+  telemetry_gaps:
+    - "Suricata wrote no events until the log-permission fix (PR #9); this run's Suricata data was not analysed."
+    - "Baseline about 4 min 49 s (course asks 10-15) and no baseline telemetry exported."
+    - "No Prometheus evidence collected."
+    - "Source timestamps differ: /var/log/secure and Wazuh top-level timestamp are UTC+2, Wazuh full_log is UTC."
+    - "No higher-level Wazuh repeated-failure correlation alert at 5 attempts (expected, not investigated)."
+    - "Earlier attempts at 12:10Z and 12:37Z (Dec 3) exist in the raw logs and are excluded from this result."
+
+acp:
+  task_id: n/a (blocked on Week 4)
+  evidence_ids: []
+  result_id: n/a
+  human_review_notes: "Self-run practice drill. Results summary in results.txt."
+
+status: completed

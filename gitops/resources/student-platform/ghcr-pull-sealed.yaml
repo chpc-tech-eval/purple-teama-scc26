@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: ghcr-pull
+  namespace: student-platform
+spec:
+  encryptedData:
+    .dockerconfigjson: AgAyv775ePXcXxnt7qEnT1E3TM6D+KgfSDIAB829gQlKC+TnLqi6DLv6HbVDHYoeBTJDdCO0ikaaylbmcBoMBWEt2gapHCM5snEdbHnq5F577DCRicU0kxOkyNEs/0sr0TyyszqDBYfNmYoBNv3s1YaPDeXZB9KMZiBP/29ykj+PntCJSyR5Lg0ZRg5CCEmfwOjlzeIMgItTwOkLC4IkhoXUH0aBAaWi9lWkrPcQkOEL10YCjF5crPy8Eaes68g8Yw+GBFVIBnG+GhI/seUSxZgKdAVS3gMGsAJg+HVkKrF2RZZB8EVaDCuGHeuqDvRiLgb8TzmAxLSwjXF7hZKQsVYyhzg/6xRC1EWvQYjI/TZjIUUlqunrjckHMoKAhykAEHUwl4yMeofjR35g1KKr034uXhgGT23PAxCP4vPynKkn9BXnfDAbNzppUR7Vp/EuE1UgSBc13BAILpqDJdOwKAzVA8oN0Py0ec4FtU4NXqAy6spSd/esGBamX8AxhD6yD2SzP4WdpCOBhVNFeEnZK5vJeOme2TRWFVwmguL4WzWw2xm2wj7eeWcz0umyqGL0Cm5YURKRGywJuWbxZozp2perKIsV6yTuqEPohuaSNBm4fQqThMkKR/zUDbi8mFhFBWF4Xy7fx26Pc7H+bB2HcXkFL3gGLH7JPVicXrVcrOxQf8znGEVVgQNwDH6BhgBVbmGQtETB8W1107yv/PTMTmJLUvb7rmqBMah2ziM516Arm1dONkm5afE/5Zu09CmxzUpEauGoOQsStcbY1W414Am15Oh0b8WexaDUM0FzQKYmyk4pU+VhZI0l+S8lpe5avMRgJA==
+  template:
+    metadata:
+      name: ghcr-pull
+      namespace: student-platform
+    type: kubernetes.io/dockerconfigjson

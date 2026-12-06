@@ -1,0 +1,10 @@
+Dec  3 14:47:07 edge-01 sshd[90670]: Invalid user scc26-dryrun from 10.20.20.11 port 51518
+Dec  3 14:47:07 edge-01 sshd[90670]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 51518 [preauth]
+Dec  3 14:47:11 edge-01 sshd[90672]: Invalid user scc26-dryrun from 10.20.20.11 port 54552
+Dec  3 14:47:11 edge-01 sshd[90672]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 54552 [preauth]
+Dec  3 14:47:14 edge-01 sshd[90674]: Invalid user scc26-dryrun from 10.20.20.11 port 54560
+Dec  3 14:47:14 edge-01 sshd[90674]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 54560 [preauth]
+Dec  3 14:47:17 edge-01 sshd[90676]: Invalid user scc26-dryrun from 10.20.20.11 port 54572
+Dec  3 14:47:17 edge-01 sshd[90676]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 54572 [preauth]
+Dec  3 14:47:20 edge-01 sshd[90678]: Invalid user scc26-dryrun from 10.20.20.11 port 46354
+Dec  3 14:47:20 edge-01 sshd[90678]: Connection closed by invalid user scc26-dryrun 10.20.20.11 port 46354 [preauth]

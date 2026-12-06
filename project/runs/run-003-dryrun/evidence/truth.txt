@@ -1,0 +1,15 @@
+2026-12-05T17:32:35Z attempt=1 type=bad expected=FAILED got=FAILED
+2026-12-05T17:32:39Z attempt=2 type=bad expected=FAILED got=FAILED
+2026-12-05T17:32:43Z attempt=3 type=good expected=SUCCESS got=SUCCESS
+2026-12-05T17:32:47Z attempt=4 type=bad expected=FAILED got=FAILED
+2026-12-05T17:32:51Z attempt=5 type=bad expected=FAILED got=FAILED
+2026-12-05T17:32:56Z attempt=6 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:00Z attempt=7 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:04Z attempt=8 type=good expected=SUCCESS got=SUCCESS
+2026-12-05T17:33:08Z attempt=9 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:13Z attempt=10 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:17Z attempt=11 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:21Z attempt=12 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:25Z attempt=13 type=good expected=SUCCESS got=SUCCESS
+2026-12-05T17:33:29Z attempt=14 type=bad expected=FAILED got=FAILED
+2026-12-05T17:33:34Z attempt=15 type=bad expected=FAILED got=FAILED

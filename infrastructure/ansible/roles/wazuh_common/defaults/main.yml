@@ -1,0 +1,8 @@
+# Week 3 Part B: Wazuh package source, shared by the manager (edge-01) and the agents.
+# Pinned. The agent version must NEVER exceed the manager version, so both use this one variable.
+# Newest release past the two-week mark when written; bump deliberately, manager first.
+wazuh_version: "4.14.10"
+wazuh_repo_baseurl: "https://packages.wazuh.com/4.x/yum/"
+wazuh_repo_gpgkey: "https://packages.wazuh.com/key/GPG-KEY-WAZUH"
+# Required, set in private inventory group_vars/all.yml (never committed):
+#   wazuh_manager_address: "<edge-01 private IP>"

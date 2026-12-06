@@ -1,0 +1,17 @@
+# Edge-01: Week-1 subset (wireguard, pihole, firewall) plus Week-3 security services.
+# Week 3 README step 4: `ansible-playbook ... playbooks/edge.yml --tags wazuh,suricata`.
+# The firewall role carries the `wazuh` tag too, because agents need ports 1514/1515 open first.
+- name: Configure the edge node
+  hosts: edge_nodes
+  become: true
+  roles:
+    - role: wireguard
+      tags: [wireguard]
+    - role: pihole
+      tags: [pihole]
+    - role: firewall
+      tags: [firewall, wazuh]
+    - role: wazuh_manager
+      tags: [wazuh]
+    - role: suricata
+      tags: [suricata]

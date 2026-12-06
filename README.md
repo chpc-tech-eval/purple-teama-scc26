@@ -2,6 +2,28 @@
 
 Welcome to the CHPC SCC26 student engineering programme. The first four weeks are a common platform build shared by all five teams; Week 5 applies that platform to **Purple Team A**, Week 6 produces the technical paper/poster and reproducibility evidence, and Week 7 consolidates the work.
 
+## Team status (5 December 2026)
+
+**Project site (for judges):** <https://chpc-tech-eval.github.io/purple-teama-scc26/>
+
+**Start here:** [docs/HANDOVER.md](docs/HANDOVER.md) answers what was built, how it is rebuilt and what is incomplete.
+Paper: [paper/paper.pdf](paper/paper.pdf). Release notes: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
+
+Where to look, and what is and is not finished. Every row links to retained evidence; nothing is claimed beyond it.
+
+| Area | State | Evidence |
+| --- | --- | --- |
+| Week 1: OpenStack, Terraform, Ansible, private access | Complete. Five nodes, one public port (WireGuard). Rebuilt once from Git after a provider incident. | [evidence/week1](evidence/week1/README.md) |
+| Week 2: Kubernetes, Cilium, Argo CD, Sealed Secrets, Cinder, ingress | Deployed and reconciled from `dev`. Some acceptance rows still to be filled in. | [evidence/week2](evidence/week2/README.md) |
+| Week 3: Prometheus, Grafana, Wazuh, Suricata, Student Project Platform | Deployed. Wazuh manager and Suricata run on `edge-01`; no Wazuh indexer or dashboard. | [evidence/week3](evidence/week3/README.md), [platform/DEPLOY.md](platform/DEPLOY.md) |
+| Week 4: Agent Control Plane and Hermes | **Staged, not deployed.** Manifests, policies and sealed secrets are in Git; approved images and the model endpoint were not issued. | [evidence/week4](evidence/week4/README.md), [gitops/staged](gitops/staged/README.md) |
+| Week 5: detection and forensics | Two team rehearsal runs with recorded ground truth (not an assigned scenario). | [project/runs](project/runs/) |
+| Week 6: reproducibility, paper, poster | Baseline frozen, rebuild runbook written, paper drafted from retained evidence. Full teardown and rebuild **not executed**. | [evidence/week6](evidence/week6/status.md), [paper](paper/), [poster](poster/) |
+| Week 7: consolidation and handover | Handover, release notes, limitations and workstation setup written; GitOps check added to CI. `dev` to `main` release pending review. | [evidence/week7](evidence/week7/README.md), [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) |
+
+Headline measured result (two rehearsals, 15 scripted SSH logins): all 12 failed attempts raised a Wazuh alert about
+1.1 s after the matching Suricata event, and none of the 3 legitimate logins did. Details and limits are in the [paper](paper/).
+
 > [!IMPORTANT]
 > You are not expected to know every technology on day one. Build one layer, validate it, understand what owns it, then continue. The goal is competence and reproducibility—not surviving a giant command dump.
 
