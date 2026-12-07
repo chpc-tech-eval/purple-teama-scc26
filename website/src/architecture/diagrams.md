@@ -6,7 +6,7 @@ hide:
 # Diagrams
 
 Four views of the same range, drawn by
-[`scripts/make_readme_assets.py`](https://github.com/chpc-tech-eval/purple-teama-scc26/blob/dev/scripts/make_readme_assets.py)
+[`scripts/make_readme_assets.py`](https://github.com/chpc-tech-eval/purple-teama-scc26/blob/main/scripts/make_readme_assets.py)
 from what is declared in the repository. The same pictures appear in the repository README. Select a
 diagram to open it at full size.
 

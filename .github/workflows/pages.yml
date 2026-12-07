@@ -1,9 +1,11 @@
 # Builds the documentation site (MkDocs Material) and publishes it to GitHub Pages.
 # One-time repository setting: Settings -> Pages -> Source: "Deploy from a branch", branch gh-pages, folder / (root).
+# The site is built from main only. Building from dev as well meant whichever branch was pushed last
+# replaced the site, so files that existed only on main (the poster) disappeared from it.
 name: pages
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,13 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Install MkDocs Material
         run: pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.6,<10" "pymdown-extensions>=10"
       - name: Assemble page sources from the repository
         env:
-          SITE_REF: ${{ github.ref_name }}
+          SITE_REF: main
         run: python website/build.py
       - name: Build in strict mode (a broken link fails the build)
         run: mkdocs build --strict

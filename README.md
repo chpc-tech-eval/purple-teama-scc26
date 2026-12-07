@@ -5,7 +5,7 @@
 &nbsp;&nbsp;|&nbsp;&nbsp;
 <a href="paper/paper.pdf"><b>Technical paper</b></a>
 &nbsp;&nbsp;|&nbsp;&nbsp;
-<a href="poster/SCC_2026_UPTime.pdf"><b>Poster</b></a>
+<a href="poster/SCC_2026_UPTime.pdf"><b>Poster</b></a> (<a href="https://www.canva.com/design/DAHczkhIeB8/NK0g4rXlArhqmecvZXnMdw/edit">Canva</a>)
 &nbsp;&nbsp;|&nbsp;&nbsp;
 <a href="docs/HANDOVER.md"><b>Handover</b></a>
 &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -302,7 +302,7 @@ advance. The full list is in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 | Criterion | In this repository | On the project site | What you will find |
 | --- | --- | --- | --- |
-| Presentation and communication | [Paper](paper/paper.pdf), [poster](poster/SCC_2026_UPTime.pdf) | [Paper and poster](https://chpc-tech-eval.github.io/purple-teama-scc26/paper/) | The research question, method, results and limits |
+| Presentation and communication | [Paper](paper/paper.pdf), [poster](poster/SCC_2026_UPTime.pdf), [poster in Canva](https://www.canva.com/design/DAHczkhIeB8/NK0g4rXlArhqmecvZXnMdw/edit) | [Paper and poster](https://chpc-tech-eval.github.io/purple-teama-scc26/paper/) | The research question, method, results and limits |
 | Repository and documentation | [Handover](docs/HANDOVER.md), [operations guide](docs/OPERATIONS.md) | [Start here](https://chpc-tech-eval.github.io/purple-teama-scc26/handover/) | Seven questions a newcomer can answer from the repository alone, and how to operate the range |
 | Infrastructure and architecture | [architecture and trust path](evidence/week1/architecture.md), [release notes](docs/RELEASE-NOTES.md) | [Diagrams](https://chpc-tech-eval.github.io/purple-teama-scc26/architecture/diagrams/) | Networks, nodes, firewall rules, pinned versions and image digests |
 | Technical achievement | [Rehearsal runs](project/runs/) | [Results](https://chpc-tech-eval.github.io/purple-teama-scc26/results/) | Detection measured against recorded ground truth, including the case that failed |
@@ -327,7 +327,7 @@ advance. The full list is in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 | Path | Contents |
 | --- | --- |
-| [`paper/`](paper/), [`poster/`](poster/) | The technical paper (LaTeX source and PDF) and the poster |
+| [`paper/`](paper/), [`poster/`](poster/) | The technical paper (LaTeX source and PDF) and the poster (PDF, with a [Canva link](https://www.canva.com/design/DAHczkhIeB8/NK0g4rXlArhqmecvZXnMdw/edit) for the editable design) |
 | [`project/runs/`](project/runs/) | The three rehearsals (manifests, raw evidence, results), the drill script and the evidence exporter |
 | [`evidence/`](evidence/) | Acceptance evidence for each week |
 | [`docs/`](docs/) | Handover, operations guide, release notes, limitations, workstation setup, secrets handling |

@@ -49,7 +49,7 @@ Sebowa OpenStack cloud. Terraform owns the cloud layer, Ansible the hosts, Argo 
 ## Where to look, by judging criterion
 
 <table class="ruled">
-<tr><td class="ruled__dim">Presentation and communication</td><td class="ruled__lead"><a href="paper/">Paper and poster</a></td><td>The technical paper and the poster, in the browser</td></tr>
+<tr><td class="ruled__dim">Presentation and communication</td><td class="ruled__lead"><a href="paper/">Paper and poster</a></td><td>The technical paper and the poster, in the browser, with the <a href="https://www.canva.com/design/DAHczkhIeB8/NK0g4rXlArhqmecvZXnMdw/edit">poster in Canva</a></td></tr>
 <tr><td class="ruled__dim">Repository and documentation</td><td class="ruled__lead"><a href="handover/">Handover</a></td><td>Seven questions a newcomer can answer from the repository alone, and how to operate the range</td></tr>
 <tr><td class="ruled__dim">Infrastructure and architecture</td><td class="ruled__lead"><a href="architecture/diagrams/">Diagrams</a></td><td>The trust boundary, what runs where, and the order the range was deployed in</td></tr>
 <tr><td class="ruled__dim">Technical achievement</td><td class="ruled__lead"><a href="results/">Results</a></td><td>Detection against recorded ground truth in three rehearsals, including the case that failed</td></tr>

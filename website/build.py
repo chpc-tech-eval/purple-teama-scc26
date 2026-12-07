@@ -9,7 +9,7 @@ their real locations into website/_build/ (ignored by Git), which mkdocs.yml use
 While copying, relative Markdown links are rewritten:
   * to another copied page          -> the page inside the site;
   * to an image or PDF in the repo  -> a copy under _repo/;
-  * to anything else in the repo    -> the file or folder on GitHub (branch SITE_REF, default dev).
+  * to anything else in the repo    -> the file or folder on GitHub (branch SITE_REF, default main).
 GitHub alert blocks (> [!NOTE]) become admonitions. The Run 2 timeline and the home page
 plate are drawn as inline SVG from the retained evidence, so they are generated, not pasted.
 """
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "website" / "src"
 OUT = ROOT / "website" / "_build"
 REPO_URL = "https://github.com/chpc-tech-eval/purple-teama-scc26"
-REF = os.environ.get("SITE_REF", "dev")
+REF = os.environ.get("SITE_REF", "main")
 
 # repository path -> path inside the site
 PAGES = {
@@ -383,11 +383,21 @@ def main() -> None:
     if paper.is_file():
         shutil.copyfile(paper, OUT / "assets" / "paper.pdf")
     posters = sorted((ROOT / "poster").glob("*.pdf"))
+    if posters:
+        shutil.copyfile(posters[0], OUT / "assets" / posters[0].name)
     block = ('The poster has not been added to the repository yet. It will appear here once it is in '
              f'[`poster/`]({REPO_URL}/tree/{REF}/poster).')
     if posters:
         shutil.copyfile(posters[0], OUT / "assets" / "poster.pdf")
-        block = ('<a class="btn btn--solid" href="../assets/poster.pdf">Open the poster (PDF)</a>\n\n'
+        canva_file = ROOT / "poster" / "canva-url.txt"
+        canva = canva_file.read_text().strip() if canva_file.is_file() else ""
+        canva_btn = (f'<a class="btn" href="{canva}">Open in Canva</a>'
+                     if canva.startswith("https://") else "")
+        block = ('**Reproducible Cross-Layer Detection Evidence in a Student Cloud Security Range**  \n'
+                 'Team UPTime, University of Pretoria\n\n'
+                 '<a class="btn btn--solid" href="../assets/poster.pdf">Open the poster (PDF)</a>'
+                 f'<a class="btn" href="../assets/{posters[0].name}" download>Download PDF</a>'
+                 f'{canva_btn}\n\n'
                  '<object class="tx-pdf" data="../assets/poster.pdf" type="application/pdf">'
                  '<p>Your browser cannot show the PDF inline. Use the button above.</p></object>')
     (includes / "poster.md").write_text(block + "\n")

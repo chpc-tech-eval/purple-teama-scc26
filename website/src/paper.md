@@ -6,7 +6,8 @@
 Ayush Beekum, Shavir Vallabh, Diya Narotam, Tafara Katsande
 
 <a class="btn btn--solid" href="../assets/paper.pdf">Open the paper (PDF)</a>
-<a class="btn" href="https://github.com/chpc-tech-eval/purple-teama-scc26/tree/dev/paper">LaTeX source</a>
+<a class="btn" href="../assets/paper.pdf" download>Download PDF</a>
+<a class="btn" href="https://github.com/chpc-tech-eval/purple-teama-scc26/tree/main/paper">LaTeX source</a>
 
 <object class="tx-pdf" data="../assets/paper.pdf" type="application/pdf">
   <p>Your browser cannot show the PDF inline. Use the button above.</p>
