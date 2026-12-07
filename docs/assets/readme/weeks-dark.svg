@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" role="img">
+<title>Seven weeks and their state</title>
+<desc>Weeks 1, 2, 3 and 7 complete. Week 4 staged but not deployed. Weeks 5 and 6 partly complete.</desc>
+<rect width="1200" height="236" fill="#161616"/>
+<line x1="36" y1="30" x2="1164" y2="30" stroke="#ecebe7" stroke-width="2"/>
+<text x="50.0" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">1</text>
+<rect x="157.14285714285714" y="54" width="22" height="22" fill="#ecebe7" stroke="#ecebe7" stroke-width="2"/>
+<text x="50.0" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Cloud</text>
+<text x="50.0" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">foundation</text>
+<line x1="197.14285714285714" y1="30" x2="197.14285714285714" y2="168" stroke="#3a3a38" stroke-width="1"/>
+<text x="211.14285714285714" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">2</text>
+<rect x="318.2857142857143" y="54" width="22" height="22" fill="#ecebe7" stroke="#ecebe7" stroke-width="2"/>
+<text x="211.14285714285714" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Kubernetes</text>
+<text x="211.14285714285714" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">and GitOps</text>
+<line x1="358.2857142857143" y1="30" x2="358.2857142857143" y2="168" stroke="#3a3a38" stroke-width="1"/>
+<text x="372.2857142857143" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">3</text>
+<rect x="479.42857142857144" y="54" width="22" height="22" fill="#ecebe7" stroke="#ecebe7" stroke-width="2"/>
+<text x="372.2857142857143" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Sensors and</text>
+<text x="372.2857142857143" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">platform</text>
+<line x1="519.4285714285714" y1="30" x2="519.4285714285714" y2="168" stroke="#3a3a38" stroke-width="1"/>
+<text x="533.4285714285714" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">4</text>
+<rect x="640.5714285714286" y="54" width="22" height="22" fill="#161616" stroke="#ecebe7" stroke-width="2"/>
+<text x="533.4285714285714" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Agent</text>
+<text x="533.4285714285714" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">layer</text>
+<line x1="680.5714285714286" y1="30" x2="680.5714285714286" y2="168" stroke="#3a3a38" stroke-width="1"/>
+<text x="694.5714285714286" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">5</text>
+<rect x="801.7142857142857" y="54" width="22" height="22" fill="#161616" stroke="#ecebe7" stroke-width="2"/>
+<rect x="801.7142857142857" y="65" width="22" height="11" fill="#ecebe7"/>
+<text x="694.5714285714286" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Detection</text>
+<text x="694.5714285714286" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">rehearsals</text>
+<line x1="841.7142857142857" y1="30" x2="841.7142857142857" y2="168" stroke="#3a3a38" stroke-width="1"/>
+<text x="855.7142857142857" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">6</text>
+<rect x="962.8571428571428" y="54" width="22" height="22" fill="#161616" stroke="#ecebe7" stroke-width="2"/>
+<rect x="962.8571428571428" y="65" width="22" height="11" fill="#ecebe7"/>
+<text x="855.7142857142857" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Paper and</text>
+<text x="855.7142857142857" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">rebuild</text>
+<line x1="1002.8571428571429" y1="30" x2="1002.8571428571429" y2="168" stroke="#3a3a38" stroke-width="1"/>
+<text x="1016.8571428571429" y="84" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ecebe7" text-anchor="start">7</text>
+<rect x="1124.0" y="54" width="22" height="22" fill="#ecebe7" stroke="#ecebe7" stroke-width="2"/>
+<text x="1016.8571428571429" y="122" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Handover</text>
+<text x="1016.8571428571429" y="142" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start"></text>
+<line x1="36" y1="180" x2="1164" y2="180" stroke="#3a3a38" stroke-width="1"/>
+<rect x="38" y="195" width="14" height="14" fill="#ecebe7" stroke="#ecebe7" stroke-width="2"/>
+<text x="62" y="208" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">complete</text>
+<rect x="180" y="195" width="14" height="14" fill="#161616" stroke="#ecebe7" stroke-width="2"/>
+<rect x="180" y="202" width="14" height="7" fill="#ecebe7"/>
+<text x="204" y="208" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">partly complete</text>
+<rect x="376" y="195" width="14" height="14" fill="#161616" stroke="#ecebe7" stroke-width="2"/>
+<text x="400" y="208" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">written and staged, not deployed</text>
+</svg>

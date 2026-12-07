@@ -1,4 +1,23 @@
-# Technical Poster Proposal / Storyboard
+# Poster
+
+## Final poster
+
+**Reproducible Cross-Layer Detection Evidence in a Student Cloud Security Range**
+Team UPTime (Purple Team A), University of Pretoria: Ayush Beekum, Shavir Vallabh, Diya Narotam, Tafara Katsande
+
+| | |
+| --- | --- |
+| PDF, as submitted | [SCC_2026_UPTime.pdf](SCC_2026_UPTime.pdf) |
+| Editable design in Canva | [Open in Canva](https://www.canva.com/design/DAHczkhIeB8/NK0g4rXlArhqmecvZXnMdw/edit) |
+| On the project site | [Paper and poster](https://chpc-tech-eval.github.io/purple-teama-scc26/paper/#poster) |
+
+The Canva address is also kept in [`canva-url.txt`](canva-url.txt), which the project site reads.
+
+The rest of this file is the storyboard the poster was planned from.
+
+---
+
+## Storyboard and proposal
 
 ## Working title
 

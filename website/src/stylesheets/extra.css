@@ -257,3 +257,10 @@
 }
 
 @media print { .md-header, .md-tabs, .md-footer, .md-sidebar { display: none; } }
+
+/* ---------- Diagrams: one picture per colour scheme ---------- */
+
+.md-typeset img.only-light, .md-typeset img.only-dark { display: block; width: 100%; height: auto; margin: 1.2rem 0; }
+.md-typeset img.only-dark { display: none; }
+[data-md-color-scheme="slate"] .md-typeset img.only-light { display: none; }
+[data-md-color-scheme="slate"] .md-typeset img.only-dark { display: block; }

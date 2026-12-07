@@ -51,12 +51,13 @@ Stated in full in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md). The three that m
 3. **Results are from team rehearsals**, not an assigned scenario, and are too small to generalise.
 
 ## 7. Where would a future contributor start?
-1. Read the team status table in the root [README](../README.md), then this file.
+1. Read the root [README](../README.md), then this file.
 2. Set up a workstation with [WORKSTATION-SETUP.md](WORKSTATION-SETUP.md).
-3. Pick from, in order of value:
+3. Run the health check in [OPERATIONS.md](OPERATIONS.md).
+4. Pick from, in order of value:
    - activate Week 4 once inputs exist ([gitops/staged/README.md](../gitops/staged/README.md));
    - execute the rebuild runbook and fill in its timing table;
    - run an assigned scenario with an analyst who does not know it in advance;
    - close the deferred items in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md).
-4. Follow [CONTRIBUTING.md](../CONTRIBUTING.md): branch from `dev`, open a pull request into `dev`.
+5. Follow [CONTRIBUTING.md](../CONTRIBUTING.md): branch from `dev`, open a pull request into `dev`.
    `python3 scripts/check_gitops.py` must pass before any change under `gitops/`.

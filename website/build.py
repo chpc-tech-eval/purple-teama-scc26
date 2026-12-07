@@ -9,7 +9,7 @@ their real locations into website/_build/ (ignored by Git), which mkdocs.yml use
 While copying, relative Markdown links are rewritten:
   * to another copied page          -> the page inside the site;
   * to an image or PDF in the repo  -> a copy under _repo/;
-  * to anything else in the repo    -> the file or folder on GitHub (branch SITE_REF, default dev).
+  * to anything else in the repo    -> the file or folder on GitHub (branch SITE_REF, default main).
 GitHub alert blocks (> [!NOTE]) become admonitions. The Run 2 timeline and the home page
 plate are drawn as inline SVG from the retained evidence, so they are generated, not pasted.
 """
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "website" / "src"
 OUT = ROOT / "website" / "_build"
 REPO_URL = "https://github.com/chpc-tech-eval/purple-teama-scc26"
-REF = os.environ.get("SITE_REF", "dev")
+REF = os.environ.get("SITE_REF", "main")
 
 # repository path -> path inside the site
 PAGES = {
@@ -32,11 +32,13 @@ PAGES = {
     "docs/RELEASE-NOTES.md": "handover/release-notes.md",
     "docs/KNOWN-LIMITATIONS.md": "handover/known-limitations.md",
     "docs/WORKSTATION-SETUP.md": "handover/workstation-setup.md",
+    "docs/OPERATIONS.md": "handover/operations.md",
     "docs/UPSTREAM-PROPOSALS.md": "handover/upstream-proposals.md",
     "evidence/week1/architecture.md": "architecture/index.md",
     "infrastructure/terraform/environment/README.md": "architecture/terraform.md",
     "gitops/applications/README.md": "architecture/gitops.md",
     "platform/DEPLOY.md": "architecture/platform.md",
+    "platform/README.md": "architecture/platform-overview.md",
     "gitops/resources/agent-control-plane/README.md": "architecture/agent-control-plane.md",
     "gitops/staged/README.md": "architecture/staged.md",
     "docs/SECRETS-AND-LOCAL-FILES.md": "architecture/secrets.md",
@@ -56,8 +58,14 @@ PAGES = {
     "docs/REPOSITORY-MODEL.md": "process/repository-model.md",
     "docs/UPSTREAM-REFERENCE-MAP.md": "process/upstream-reference-map.md",
     "project/README.md": "programme/project.md",
+    "docs/PROGRAMME-BRIEF.md": "programme/index.md",
     **{f"week{n}/README.md": f"programme/week{n}.md" for n in range(1, 8)},
 }
+# Raw evidence shown as pages of its own, so a reader never has to leave the site to check a number.
+EVIDENCE_GLOBS = ("evidence/**/*", "project/runs/**/*", "paper/figures/*")
+TEXT_SUFFIXES = {".txt", ".tx", ".json", ".yaml", ".yml", ".tex", ".py", ".sh"}
+LANG = {".json": "json", ".yaml": "yaml", ".yml": "yaml", ".tex": "latex", ".py": "python", ".sh": "bash"}
+FILES: dict[str, str] = {}          # repository path -> site page, filled by collect_files()
 ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".pdf"}
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)((?:\s+\"[^\"]*\")?)\)")
 ALERT = re.compile(r"^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$", re.I)
@@ -82,6 +90,8 @@ def rewrite_target(source: Path, dest: str, target: str) -> str:
     anchor = f"#{anchor}" if anchor else ""
     if repo_rel in PAGES:
         return rel_link(dest, PAGES[repo_rel]) + anchor
+    if repo_rel in FILES:
+        return rel_link(dest, FILES[repo_rel]) + anchor
     if resolved.is_dir() and f"{repo_rel}/README.md" in PAGES:
         return rel_link(dest, PAGES[f"{repo_rel}/README.md"]) + anchor
     if resolved.is_file() and resolved.suffix.lower() in ASSET_SUFFIXES:
@@ -123,22 +133,83 @@ def source_note(repo_rel: str) -> str:
             f"<code>{repo_rel}</code></a> in the repository.</small>\n")
 
 
+def collect_files() -> list[Path]:
+    files = []
+    for pattern in EVIDENCE_GLOBS:
+        for item in sorted(ROOT.glob(pattern)):
+            rel = item.relative_to(ROOT).as_posix()
+            if item.is_file() and item.suffix.lower() in TEXT_SUFFIXES and rel not in PAGES:
+                FILES[rel] = f"files/{rel}.md"
+                files.append(item)
+    return files
+
+
+def file_page(item: Path) -> None:
+    rel = item.relative_to(ROOT).as_posix()
+    text = item.read_text(encoding="utf-8", errors="replace")
+    if item.suffix == ".json" and text.count("\n") <= 1 and text.strip():
+        try:                                   # one large JSON document: indent it so it can be read
+            text = json.dumps(json.loads(text), indent=2)
+        except ValueError:
+            pass
+    fence = "````" if "```" in text else "```"
+    lang = LANG.get(item.suffix.lower(), "text")
+    lines = text.count("\n") + (0 if text.endswith("\n") else 1)
+    body = [f"# {item.name}", "",
+            f"`{rel}`, {item.stat().st_size:,} bytes, {lines:,} lines. Shown exactly as kept in the repository.", "",
+            f'<a class="btn" href="{REPO_URL}/blob/{REF}/{rel}">View on GitHub</a>'
+            f'<a class="btn" href="{REPO_URL}/raw/{REF}/{rel}">Download</a>', "",
+            f"{fence}{lang}", text.rstrip("\n"), fence, ""]
+    target = OUT / FILES[rel]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(body))
+
+
 def run_page(run_id: str, title: str) -> None:
     folder = ROOT / "project" / "runs" / run_id
-    results = folder / "evidence" / "results.txt"
-    if not results.is_file():
+    results = next((p for p in (folder / "evidence" / "results.txt", folder / "evidence" / "results.tx") if p.is_file()), None)
+    if results is None:
         return
+    dest = f"results/{run_id}.md"
     files = sorted(p for p in (folder / "evidence").iterdir() if p.is_file())
     lines = [f"# {title}", "",
              f"Retained result summary for `{run_id}`, exactly as written by the team after the run.", "",
              "```text", results.read_text().rstrip(), "```", "", "## Evidence files", "",
+             "Every file the summary above was computed from. Each opens as a page on this site.", "",
              "| File | Size |", "| --- | --- |"]
-    for item in files:
-        lines.append(f"| [`{item.name}`]({REPO_URL}/blob/{REF}/{item.relative_to(ROOT).as_posix()}) | {item.stat().st_size:,} bytes |")
-    lines += ["", f"Manifest: [`manifest.yaml`]({REPO_URL}/blob/{REF}/project/runs/{run_id}/manifest.yaml)", ""]
-    target = OUT / "results" / f"{run_id}.md"
+    manifest = folder / "manifest.yaml"
+    for item in ([manifest] if manifest.is_file() else []) + files:
+        rel = item.relative_to(ROOT).as_posix()
+        lines.append(f"| [`{item.name}`]({rel_link(dest, FILES[rel])}) | {item.stat().st_size:,} bytes |")
+    lines.append("")
+    target = OUT / dest
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines))
+
+
+def evidence_index() -> None:
+    """One page that links every document and every raw evidence file on the site."""
+    dest = "evidence/index.md"
+    groups: dict[str, list[str]] = {}
+    for rel in sorted(set(PAGES) | set(FILES)):
+        top = rel.split("/")[0]
+        section = {"evidence": "Weekly evidence", "project": "Rehearsal runs", "paper": "Paper figures",
+                   "docs": "Handover and process", "week1": "Programme brief"}.get(top, "Other documents")
+        if rel.startswith("week") and rel[4:5].isdigit():
+            section = "Programme brief"
+        if rel.startswith("project/runs/"):
+            section = "Rehearsal runs, " + rel.split("/")[2]
+        page = PAGES.get(rel) or FILES[rel]
+        groups.setdefault(section, []).append(f"| [`{rel}`]({rel_link(dest, page)}) |")
+    order = ["Weekly evidence"] + sorted(k for k in groups if k.startswith("Rehearsal")) + \
+            ["Paper figures", "Handover and process", "Other documents", "Programme brief"]
+    out = ["# Index of all evidence", "",
+           "Every document and every raw evidence file in the repository that this site shows, by where "
+           "it lives. Raw files open as pages, exactly as kept; each has a link to the same file on GitHub.", ""]
+    for section in order:
+        if section in groups:
+            out += [f"## {section}", "", "| File |", "| --- |", *groups[section], ""]
+    (OUT / dest).write_text("\n".join(out))
 
 
 def timeline_svg() -> str:
@@ -278,6 +349,9 @@ def main() -> None:
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT)
 
+    for item in collect_files():
+        file_page(item)
+
     for repo_rel, dest in PAGES.items():
         source = ROOT / repo_rel
         if not source.is_file():
@@ -289,21 +363,41 @@ def main() -> None:
 
     run_page("run-001-dryrun", "Rehearsal run 1")
     run_page("run-002-dryrun", "Rehearsal run 2")
+    run_page("run-003-dryrun", "Rehearsal run 3")
+    evidence_index()
 
     includes = OUT / "_includes"
     includes.mkdir(exist_ok=True)
     (includes / "timeline-run002.svg").write_text(timeline_svg())
     (includes / "score-run002.svg").write_text(score_svg())
 
+    diagrams = OUT / "assets" / "diagrams"
+    diagrams.mkdir(parents=True, exist_ok=True)
+    for name in ("architecture", "components", "deployment", "delivery"):
+        for suffix in ("", "-dark"):
+            source = ROOT / "docs" / "assets" / "readme" / f"{name}{suffix}.svg"
+            if source.is_file():
+                shutil.copyfile(source, diagrams / source.name)
+
     paper = ROOT / "paper" / "paper.pdf"
     if paper.is_file():
         shutil.copyfile(paper, OUT / "assets" / "paper.pdf")
     posters = sorted((ROOT / "poster").glob("*.pdf"))
+    if posters:
+        shutil.copyfile(posters[0], OUT / "assets" / posters[0].name)
     block = ('The poster has not been added to the repository yet. It will appear here once it is in '
              f'[`poster/`]({REPO_URL}/tree/{REF}/poster).')
     if posters:
         shutil.copyfile(posters[0], OUT / "assets" / "poster.pdf")
-        block = ('<a class="btn btn--solid" href="../assets/poster.pdf">Open the poster (PDF)</a>\n\n'
+        canva_file = ROOT / "poster" / "canva-url.txt"
+        canva = canva_file.read_text().strip() if canva_file.is_file() else ""
+        canva_btn = (f'<a class="btn" href="{canva}">Open in Canva</a>'
+                     if canva.startswith("https://") else "")
+        block = ('**Reproducible Cross-Layer Detection Evidence in a Student Cloud Security Range**  \n'
+                 'Team UPTime, University of Pretoria\n\n'
+                 '<a class="btn btn--solid" href="../assets/poster.pdf">Open the poster (PDF)</a>'
+                 f'<a class="btn" href="../assets/{posters[0].name}" download>Download PDF</a>'
+                 f'{canva_btn}\n\n'
                  '<object class="tx-pdf" data="../assets/poster.pdf" type="application/pdf">'
                  '<p>Your browser cannot show the PDF inline. Use the button above.</p></object>')
     (includes / "poster.md").write_text(block + "\n")

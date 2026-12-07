@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img">
+<title>Range architecture and trust boundary</title>
+<desc>Team laptops reach the range only through a WireGuard VPN on edge-01, the single public address. edge-01 carries the firewall, DNS, the Wazuh manager and Suricata. Behind it a private network holds the load balancer, the Kubernetes control plane and two workers. Wazuh agents on those four nodes report to the manager on edge-01.</desc>
+<rect width="1200" height="640" fill="#161616"/>
+<rect x="30" y="232" width="184" height="138" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="46" y="264" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#ecebe7" text-anchor="start">Team laptops</text>
+<text x="46" y="290" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">Terraform, Ansible</text>
+<text x="46" y="309" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">kubeseal, Git</text>
+<text x="46" y="328" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">no kubectl here</text>
+<text x="286" y="280" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="middle">WireGuard VPN</text>
+<text x="286" y="322" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="middle">UDP 51820</text>
+<text x="286" y="341" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="middle">the only open port</text>
+<text x="122" y="474" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="middle">Internet</text>
+<line x1="170" y1="470" x2="338" y2="470" stroke="#a3a29d" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M338 470 L329 465.05 L329 474.95 Z" fill="#a3a29d"/>
+<line x1="348" y1="456" x2="348" y2="484" stroke="#ecebe7" stroke-width="3"/>
+<text x="254" y="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="middle">everything else is dropped</text>
+<rect x="360" y="40" width="800" height="560" fill="none" stroke="#ecebe7" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="380" y="70" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Sebowa OpenStack project</text>
+<text x="1140" y="70" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="end">28 of 50 vCPU, 56 of 100 GB RAM in use</text>
+<rect x="400" y="100" width="270" height="470" fill="#222221"/>
+<text x="418" y="128" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">Management network</text>
+<rect x="418" y="146" width="234" height="400" fill="#161616" stroke="#ecebe7" stroke-width="2"/>
+<text x="436" y="182" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#ecebe7" text-anchor="start">edge-01</text>
+<rect x="436" y="198" width="9" height="9" fill="#ecebe7"/>
+<rect x="448" y="198" width="9" height="9" fill="#ecebe7"/>
+<rect x="460" y="198" width="9" height="9" fill="#ecebe7"/>
+<rect x="472" y="198" width="9" height="9" fill="#ecebe7"/>
+<rect x="484" y="198" width="9" height="9" fill="#ecebe7"/>
+<rect x="496" y="198" width="9" height="9" fill="#ecebe7"/>
+<text x="436" y="232" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">6 vCPU, 12 GB</text>
+<text x="436" y="268" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ecebe7" text-anchor="start">Gateway</text>
+<text x="436" y="289" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">WireGuard</text>
+<text x="436" y="308" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">nftables firewall</text>
+<text x="436" y="327" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Pi-hole DNS</text>
+<line x1="436" y1="356" x2="634" y2="356" stroke="#3a3a38" stroke-width="1"/>
+<text x="436" y="384" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ecebe7" text-anchor="start">Sensors</text>
+<text x="436" y="405" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Wazuh manager</text>
+<text x="436" y="424" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ecebe7" text-anchor="start">Suricata, detection only</text>
+<line x1="436" y1="448" x2="634" y2="448" stroke="#3a3a38" stroke-width="1"/>
+<text x="436" y="474" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Every administrative</text>
+<text x="436" y="491" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">connection crosses this</text>
+<text x="436" y="508" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">node, so it is watched</text>
+<text x="436" y="525" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">here.</text>
+<line x1="216" y1="300" x2="416" y2="300" stroke="#ecebe7" stroke-width="2"/>
+<path d="M416 300 L407 295.05 L407 304.95 Z" fill="#ecebe7"/>
+<rect x="740" y="100" width="390" height="470" fill="#222221"/>
+<text x="758" y="128" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#a3a29d" text-anchor="start">Kubernetes network, private</text>
+<rect x="758" y="146" width="354" height="88" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="774" y="176" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">api-lb-01</text>
+<rect x="1075" y="163" width="9" height="9" fill="#ecebe7"/>
+<rect x="1087" y="163" width="9" height="9" fill="#ecebe7"/>
+<text x="774" y="198" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">2 vCPU, 4 GB</text>
+<text x="774" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="400" fill="#ecebe7" text-anchor="start">HAProxy for the Kubernetes API</text>
+<rect x="758" y="250" width="354" height="88" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="774" y="280" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">k8s-cp-01</text>
+<rect x="1051" y="267" width="9" height="9" fill="#ecebe7"/>
+<rect x="1063" y="267" width="9" height="9" fill="#ecebe7"/>
+<rect x="1075" y="267" width="9" height="9" fill="#ecebe7"/>
+<rect x="1087" y="267" width="9" height="9" fill="#ecebe7"/>
+<text x="774" y="302" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">4 vCPU, 8 GB</text>
+<text x="774" y="321" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="400" fill="#ecebe7" text-anchor="start">control plane; kubectl runs only here</text>
+<rect x="758" y="354" width="354" height="88" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="774" y="384" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">k8s-worker-01</text>
+<rect x="1003" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1015" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1027" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1039" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1051" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1063" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1075" y="371" width="9" height="9" fill="#ecebe7"/>
+<rect x="1087" y="371" width="9" height="9" fill="#ecebe7"/>
+<text x="774" y="406" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">8 vCPU, 16 GB</text>
+<text x="774" y="425" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="400" fill="#ecebe7" text-anchor="start">workloads</text>
+<rect x="758" y="458" width="354" height="88" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="774" y="488" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">k8s-worker-02</text>
+<rect x="1003" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1015" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1027" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1039" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1051" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1063" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1075" y="475" width="9" height="9" fill="#ecebe7"/>
+<rect x="1087" y="475" width="9" height="9" fill="#ecebe7"/>
+<text x="774" y="510" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">8 vCPU, 16 GB</text>
+<text x="774" y="529" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="400" fill="#ecebe7" text-anchor="start">workloads</text>
+<line x1="654" y1="190" x2="756" y2="190" stroke="#ecebe7" stroke-width="2"/>
+<path d="M756 190 L747 185.05 L747 194.95 Z" fill="#ecebe7"/>
+<text x="705" y="178" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="middle">router</text>
+<line x1="738" y1="420" x2="654" y2="420" stroke="#ecebe7" stroke-width="2" stroke-dasharray="2 5"/>
+<path d="M654 420 L663 415.05 L663 424.95 Z" fill="#ecebe7"/>
+<text x="697" y="400" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="middle">Wazuh</text>
+<text x="697" y="442" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="middle">agents</text>
+<text x="380" y="588" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">One square is one vCPU. The dotted arrow is host telemetry from the four private nodes to the manager.</text>
+</svg>
