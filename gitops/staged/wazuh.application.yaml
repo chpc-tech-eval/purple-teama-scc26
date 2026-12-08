@@ -1,0 +1,28 @@
+# STAGED (Week 3 Part B, issue #20): Wazuh indexer + dashboard.
+# Not active while it lives in gitops/staged/. To activate, move it to gitops/applications/
+# after the checks in gitops/resources/wazuh/README.md (worker memory, sealed secrets, team approval).
+# The manager stays on edge-01; only the indexer and dashboard run in Kubernetes.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wazuh
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chpc-tech-eval/purple-teama-scc26.git
+    targetRevision: dev
+    path: gitops/resources/wazuh
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wazuh
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 5
+      backoff: {duration: 15s, factor: 2, maxDuration: 5m}

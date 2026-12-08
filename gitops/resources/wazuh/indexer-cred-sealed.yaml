@@ -1,0 +1,17 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+  name: indexer-cred
+  namespace: wazuh
+spec:
+  encryptedData:
+    password: AgAgLik/borZJ5SLkBYb//ifVFdxGAZPfpWCbkdc16ppS5PxR0ALdHg+XOjvHHu9Q7z3yMnxuMR0CkUQqhyEqiyHCyDpuby9nRNviYrmhPBUGcQIVze7pHryqWx/yPcY48jmtr1354HDLfqoVk2JdMOzYWI15ZfneG5yuLlu8XyEqZlCym/FYmoJHgr4qghjtGkRmaviTDPzHKBWVEokr7R7CkMBExNuqvdJhLpL5LiJRPrJufmF3lfCGi6z5UE73bei8XHLiEyYdElqidtKprfO/w2GWaLbyOQ/T4X22cKaq/kAdhAPlnhiDLV+MJpFvLKEhv27TeUlit2mODHBrfxv+Xnol+U2FVpe5rjo/r5ZbG4yuMOleFPZ4gT/gPNlJ6Khw94taUHtMSW/E5XJ2wHdgKiENB2cwb4YhNHwE2g4S5MMSSd3f2duF3axCT0I9gh4sEx0OhmtMgeal+TF9WZnXkdE+6lWhcWti4iZIrWCpj2Jrv4hyT2cXKfv5gwRvpquZ6pOofiCDfB8hDGYgwWsScfUhhb9tPX3GYqs/L/WnecIjYoBxsEvW37UbMlo9iM08GBLjW2blM18Z/3/AbSp0HM2yiojAU7XKj6pDSdM0oj9eH0p5LVM96qCqC4QqDG055e7mdSBwiGasaxECTtryF5AJtFEzQSTMMo/Xy27QGLlaIi80/LjGWHTBBvnK8s+iVU/HPw1SX8R2IFt/q0+aLeIGfVrVEs=
+    username: AgCaADfpteyI8TNe9fNsKfbaKt2K7SQbN9YFdn45G0Ldds0rnUh+B56LcY/m+fNt56/u/l/EQ0jBwvqeLKIgawGgXVveizglp8wEKZQNGyWh0LYkaa5fwtTl5gPq4XHwH/kWr4AzRCDIIq7/vtIan02nv1hG3ng6fJub/HRL+/wmQgjg5sk/qKPMpaMk9davq5ffpPzNdEpY2FfTGalyIryjXaVgLlnw+1fbviYNlzCiiRvVexDpqOYIeVuDbOSIJwLQ/gQV9dpG3Gz7QYgj09tVlOxecuvVsjkqW5Koo6/tMau31NDlSyj/2UDLi3eB5rfMAmA73aKF015s+1aMk7v45z0RA+kHZH3DaCogGZDkKHPO1n489toOzWPjmFqAUcf19L983PMXMd5mgVrlfwvi+gjSOiMZOS93dCXuLDV3S7L73jozt6IdsDVQQLcGGO+lGZj8B5ExFCqZ2o6gKj1i8Bckwd8lePOR8jgbYCHCIxcbMUSIgmkP+YeUYKR2MZIVo4IB4MIR2fiOmURnx4iADZrCpyi/m80pUgk+cNJ5mohsbo5kmY1AnaIo3826AGRgf72Pm7tAjB3YTN+5T/qIwX0QwuSJ2W7SGrBZ5BHANQ4ACSFFbkQ2CEYw7Hj/50ZPzbY3wJYCJ8rLkkVY4qWBuN0y3ch1uszu6pLuF4T6Wy9pBEFfFUZFmtFvcgNBLjsr0pFyQQ==
+  template:
+    metadata:
+      name: indexer-cred
+      namespace: wazuh
+    type: Opaque
