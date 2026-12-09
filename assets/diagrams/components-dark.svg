@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 990" role="img">
+<title>What runs where: the range as deployed</title>
+<desc>Team laptops reach edge-01 over WireGuard. edge-01 runs the firewall, DNS, Suricata and the Wazuh manager; api-lb-01 runs HAProxy in front of the Kubernetes API. The cluster runs Argo CD, Sealed Secrets, Cinder CSI, Cilium, cert-manager, Traefik, Prometheus, Grafana, two acceptance tests and the Student Project Platform. Argo CD pulls from GitHub; Cinder CSI asks OpenStack for volumes. The agent layer is staged in Git but not deployed.</desc>
+<rect width="1200" height="990" fill="#161616"/>
+<rect x="560" y="24" width="296" height="100" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="578" y="54" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">GitHub</text>
+<text x="578" y="76" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">repository, branch dev</text>
+<text x="578" y="92" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Actions: tests, image builds</text>
+<text x="578" y="108" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">GHCR: platform images</text>
+<rect x="880" y="24" width="280" height="100" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="898" y="54" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">Sebowa OpenStack API</text>
+<text x="898" y="76" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">instances and networks</text>
+<text x="898" y="92" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Cinder block volumes</text>
+<rect x="24" y="260" width="200" height="170" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="40" y="292" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">Team laptop</text>
+<text x="40" y="318" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">Terraform 1.16.4</text>
+<text x="40" y="336" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">Ansible 2.21.4</text>
+<text x="40" y="354" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">kubeseal</text>
+<text x="40" y="372" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">browser</text>
+<text x="40" y="410" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">no kubectl here</text>
+<rect x="264" y="160" width="240" height="76" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="280" y="190" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">api-lb-01</text>
+<rect x="455" y="176" width="9" height="9" fill="#ecebe7"/>
+<rect x="467" y="176" width="9" height="9" fill="#ecebe7"/>
+<text x="280" y="214" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">HAProxy, Kubernetes API :6443</text>
+<rect x="264" y="260" width="240" height="396" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="280" y="290" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ecebe7" text-anchor="start">edge-01</text>
+<rect x="419" y="278" width="9" height="9" fill="#ecebe7"/>
+<rect x="431" y="278" width="9" height="9" fill="#ecebe7"/>
+<rect x="443" y="278" width="9" height="9" fill="#ecebe7"/>
+<rect x="455" y="278" width="9" height="9" fill="#ecebe7"/>
+<rect x="467" y="278" width="9" height="9" fill="#ecebe7"/>
+<rect x="479" y="278" width="9" height="9" fill="#ecebe7"/>
+<text x="280" y="308" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">the only public address</text>
+<rect x="280" y="320" width="208" height="44" fill="none" stroke="#ecebe7" stroke-width="1"/>
+<text x="292" y="339" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="start">WireGuard</text>
+<text x="292" y="356" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">UDP 51820</text>
+<rect x="280" y="372" width="208" height="44" fill="none" stroke="#ecebe7" stroke-width="1"/>
+<text x="292" y="391" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="start">nftables</text>
+<text x="292" y="408" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">host firewall</text>
+<rect x="280" y="424" width="208" height="44" fill="none" stroke="#ecebe7" stroke-width="1"/>
+<text x="292" y="443" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="start">Pi-hole</text>
+<text x="292" y="460" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">DNS, in Podman</text>
+<rect x="280" y="476" width="208" height="44" fill="none" stroke="#ecebe7" stroke-width="1"/>
+<text x="292" y="495" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="start">Suricata 7.0.17</text>
+<text x="292" y="512" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">network IDS, alert only</text>
+<rect x="280" y="528" width="208" height="44" fill="none" stroke="#ecebe7" stroke-width="1"/>
+<text x="292" y="547" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ecebe7" text-anchor="start">Wazuh manager</text>
+<text x="292" y="564" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">4.14.10</text>
+<text x="280" y="600" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Wazuh reads the sshd log here,</text>
+<text x="280" y="616" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Suricata's eve.json, and the</text>
+<text x="280" y="632" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">agents on the private nodes</text>
+<rect x="544" y="148" width="632" height="784" fill="none" stroke="#ecebe7" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="560" y="176" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Kubernetes 1.36.4, kubeadm</text>
+<rect x="560" y="192" width="288" height="120" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="576" y="214" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">argocd</text>
+<text x="576" y="238" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Argo CD 3.5.7</text>
+<text x="576" y="257" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">root application watches</text>
+<text x="576" y="274" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">gitops/applications on dev</text>
+<text x="576" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">and applies 9 applications</text>
+<rect x="872" y="192" width="288" height="120" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="888" y="214" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">kube-system</text>
+<text x="888" y="238" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Sealed Secrets 0.39.1</text>
+<text x="888" y="259" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Cinder CSI</text>
+<text x="888" y="280" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Cilium 1.20.1</text>
+<text x="888" y="299" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">pod network, storage, secrets</text>
+<rect x="560" y="328" width="288" height="96" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="576" y="350" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">cert-manager</text>
+<text x="576" y="374" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">cert-manager 1.20.2</text>
+<text x="576" y="393" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">team certificate authority</text>
+<text x="576" y="410" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">issues every TLS certificate</text>
+<rect x="872" y="328" width="288" height="96" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="888" y="350" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">monitoring</text>
+<text x="888" y="374" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Prometheus 3.15.0</text>
+<text x="888" y="395" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Grafana 12.3.1</text>
+<text x="888" y="414" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">scrapes every node and workload</text>
+<rect x="560" y="440" width="288" height="96" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="576" y="462" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">traefik</text>
+<text x="576" y="486" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Traefik 3.7.9</text>
+<text x="576" y="505" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">HTTPS on NodePort 30443</text>
+<text x="576" y="522" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">of every node, over the VPN</text>
+<rect x="872" y="440" width="288" height="96" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="888" y="462" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">ingress-smoke, storage-test</text>
+<text x="888" y="486" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Acceptance checks</text>
+<text x="888" y="505" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">ingress and storage tests</text>
+<text x="888" y="522" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">kept from week 2</text>
+<rect x="560" y="552" width="600" height="124" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="606" y="574" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">student-platform</text>
+<text x="1144" y="574" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="end">images from GHCR, pinned by digest</text>
+<rect x="576" y="594" width="130" height="62" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="588" y="620" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">web</text>
+<text x="588" y="640" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Astro, nginx</text>
+<line x1="708" y1="625" x2="732" y2="625" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M732 625 L723 620.05 L723 629.95 Z" fill="#ecebe7"/>
+<rect x="734" y="594" width="130" height="62" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="746" y="620" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">api</text>
+<text x="746" y="640" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">FastAPI</text>
+<line x1="866" y1="625" x2="890" y2="625" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M890 625 L881 620.05 L881 629.95 Z" fill="#ecebe7"/>
+<rect x="892" y="594" width="130" height="62" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="904" y="620" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">PostgreSQL</text>
+<text x="904" y="640" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">17.5</text>
+<line x1="1024" y1="625" x2="1048" y2="625" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M1048 625 L1039 620.05 L1039 629.95 Z" fill="#ecebe7"/>
+<rect x="1050" y="594" width="96" height="62" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="1062" y="620" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">volume</text>
+<text x="1062" y="640" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Cinder</text>
+<polyline points="592,536 592,592" fill="none" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M592 592 L587.05 583 L596.95 583 Z" fill="#ecebe7"/>
+<rect x="560" y="692" width="600" height="88" fill="#161616" stroke="#ecebe7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="576" y="714" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">agent-control-plane</text>
+<text x="576" y="738" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Agent Control Plane and Hermes</text>
+<text x="576" y="757" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">written and staged in Git, not deployed: approved</text>
+<text x="576" y="774" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">images and model endpoint were not issued</text>
+<rect x="560" y="800" width="188" height="90" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="574" y="828" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">k8s-cp-01</text>
+<rect x="574" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="586" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="598" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="610" y="840" width="9" height="9" fill="#ecebe7"/>
+<text x="574" y="868" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">4 vCPU, 8 GB</text>
+<text x="574" y="884" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">control plane, kubectl</text>
+<rect x="766" y="800" width="188" height="90" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="780" y="828" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">k8s-worker-01</text>
+<rect x="780" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="792" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="804" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="816" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="828" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="840" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="852" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="864" y="840" width="9" height="9" fill="#ecebe7"/>
+<text x="780" y="868" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">8 vCPU, 16 GB</text>
+<text x="780" y="884" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">workloads</text>
+<rect x="972" y="800" width="188" height="90" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="986" y="828" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">k8s-worker-02</text>
+<rect x="986" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="998" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="1010" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="1022" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="1034" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="1046" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="1058" y="840" width="9" height="9" fill="#ecebe7"/>
+<rect x="1070" y="840" width="9" height="9" fill="#ecebe7"/>
+<text x="986" y="868" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">8 vCPU, 16 GB</text>
+<text x="986" y="884" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">workloads</text>
+<text x="560" y="918" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">On every node: containerd 2.4.2, Cilium, a Wazuh agent and a Prometheus node exporter.</text>
+<line x1="226" y1="342" x2="278" y2="342" stroke="#ecebe7" stroke-width="2"/>
+<path d="M278 342 L269 337.05 L269 346.95 Z" fill="#ecebe7"/>
+<text x="252" y="332" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="middle">VPN</text>
+<polyline points="504,198 526,198 526,832 558,832" fill="none" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M558 832 L549 827.05 L549 836.95 Z" fill="#ecebe7"/>
+<polyline points="560,874 514,874 514,550 490,550" fill="none" stroke="#ecebe7" stroke-width="2" stroke-dasharray="2 5"/>
+<path d="M490 550 L499 545.05 L499 554.95 Z" fill="#ecebe7"/>
+<polyline points="810,124 810,190" fill="none" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M810 190 L805.05 181 L814.95 181 Z" fill="#ecebe7"/>
+<text x="800" y="142" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="end">Argo CD pulls</text>
+<polyline points="1030,192 1030,126" fill="none" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M1030 126 L1025.05 135 L1034.95 135 Z" fill="#ecebe7"/>
+<text x="1040" y="142" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">volumes</text>
+<line x1="24" y1="962" x2="70" y2="962" stroke="#ecebe7" stroke-width="1.5"/>
+<path d="M70 962 L61 957.05 L61 966.95 Z" fill="#ecebe7"/>
+<text x="82" y="966" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">request or data</text>
+<polyline points="232,962 278,962" fill="none" stroke="#ecebe7" stroke-width="2" stroke-dasharray="2 5"/>
+<path d="M278 962 L269 957.05 L269 966.95 Z" fill="#ecebe7"/>
+<text x="290" y="966" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">Wazuh agent telemetry</text>
+<rect x="486" y="952" width="26" height="18" fill="none" stroke="#ecebe7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="524" y="966" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">staged, not deployed</text>
+<rect x="708" y="952" width="26" height="18" fill="#222221" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="746" y="966" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">machine or external service</text>
+</svg>

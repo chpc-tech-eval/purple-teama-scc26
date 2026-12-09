@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 870" role="img">
+<title>How the range was first built, in order</title>
+<desc>Sixteen numbered steps by tool and week: Terraform creates the cloud in week 1; Ansible configures the hosts in weeks 1 to 3; Argo CD applies the cluster workloads in weeks 2 and 3; the agent layer is staged in week 4 and not applied; GitHub Actions builds the platform images and, from week 7, checks every pull request and builds the project site.</desc>
+<rect width="1200" height="870" fill="#161616"/>
+<text x="186" y="40" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Week 1</text>
+<text x="384" y="40" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Week 2</text>
+<text x="582" y="40" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Week 3</text>
+<text x="780" y="40" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Week 4</text>
+<text x="978" y="40" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ecebe7" text-anchor="start">Weeks 5 to 7</text>
+<line x1="24" y1="52" x2="1176" y2="52" stroke="#ecebe7" stroke-width="2"/>
+<text x="24" y="86" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">Terraform</text>
+<text x="24" y="104" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">the cloud</text>
+<rect x="184" y="70" width="188" height="98" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="194" y="91" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">1</text>
+<text x="214" y="91" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">terraform apply</text>
+<text x="194" y="112" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">2 networks, router,</text>
+<text x="194" y="128" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">2 security groups,</text>
+<text x="194" y="144" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">5 instances, 1 public IP</text>
+<text x="194" y="160" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">27 resources</text>
+<line x1="24" y1="182" x2="1176" y2="182" stroke="#3a3a38" stroke-width="1"/>
+<text x="24" y="212" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">Ansible</text>
+<text x="24" y="230" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">the hosts</text>
+<rect x="184" y="196" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="194" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">2</text>
+<text x="214" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">bootstrap.yml</text>
+<text x="194" y="238" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">all 5 hosts: base</text>
+<text x="194" y="254" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">config, team SSH keys</text>
+<rect x="184" y="270" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="194" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">3</text>
+<text x="214" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">edge.yml</text>
+<text x="194" y="312" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">edge-01: WireGuard,</text>
+<text x="194" y="328" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Pi-hole, nftables</text>
+<rect x="184" y="344" width="188" height="50" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="194" y="365" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">4</text>
+<text x="214" y="365" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">api-lb.yml</text>
+<text x="194" y="386" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">api-lb-01: HAProxy</text>
+<rect x="382" y="196" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="392" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">5</text>
+<text x="412" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">kubernetes-prereqs.yml</text>
+<text x="392" y="238" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">containerd, kubelet</text>
+<text x="392" y="254" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">pinned, swap off</text>
+<rect x="382" y="270" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="392" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">6</text>
+<text x="412" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">kubernetes.yml</text>
+<text x="392" y="312" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">kubeadm init on cp,</text>
+<text x="392" y="328" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">join 2 workers</text>
+<rect x="382" y="344" width="188" height="50" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="392" y="365" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">7</text>
+<text x="412" y="365" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">cilium.yml</text>
+<text x="392" y="386" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">pod network</text>
+<rect x="382" y="402" width="188" height="82" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="392" y="423" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">8</text>
+<text x="412" y="423" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">argocd.yml</text>
+<text x="392" y="444" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Argo CD, Sealed Secrets,</text>
+<text x="392" y="460" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">root application;</text>
+<text x="392" y="476" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">sealing cert to laptop</text>
+<rect x="580" y="196" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="590" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">10</text>
+<text x="610" y="217" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">edge.yml, sensors</text>
+<text x="590" y="238" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Wazuh manager,</text>
+<text x="590" y="254" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Suricata on edge-01</text>
+<rect x="580" y="270" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="590" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">11</text>
+<text x="610" y="291" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">wazuh-agents.yml</text>
+<text x="590" y="312" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">agents on the 4</text>
+<text x="590" y="328" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">private nodes</text>
+<line x1="24" y1="498" x2="1176" y2="498" stroke="#3a3a38" stroke-width="1"/>
+<text x="24" y="528" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">Argo CD</text>
+<text x="24" y="546" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">the cluster</text>
+<rect x="382" y="512" width="188" height="82" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="392" y="533" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">9</text>
+<text x="412" y="533" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">week 2 applications</text>
+<text x="392" y="554" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">cinder-csi, cert-manager,</text>
+<text x="392" y="570" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">traefik, ingress-smoke,</text>
+<text x="392" y="586" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">storage-test</text>
+<rect x="580" y="512" width="188" height="82" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="590" y="533" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">13</text>
+<text x="610" y="533" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">week 3 applications</text>
+<text x="590" y="554" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">prometheus, grafana,</text>
+<text x="590" y="570" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">student-platform</text>
+<text x="590" y="586" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">(images by digest)</text>
+<rect x="778" y="512" width="188" height="82" fill="#161616" stroke="#ecebe7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="788" y="533" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">14</text>
+<text x="808" y="533" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">agent-control-plane</text>
+<text x="788" y="554" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">written and sealed,</text>
+<text x="788" y="570" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">kept in gitops/staged,</text>
+<text x="788" y="586" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">not applied</text>
+<line x1="24" y1="608" x2="1176" y2="608" stroke="#3a3a38" stroke-width="1"/>
+<text x="24" y="638" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ecebe7" text-anchor="start">GitHub Actions</text>
+<text x="24" y="656" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">images and checks</text>
+<rect x="580" y="622" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="590" y="643" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">12</text>
+<text x="610" y="643" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">platform.yml</text>
+<text x="590" y="664" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">test, build, push the</text>
+<text x="590" y="680" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">platform images to GHCR</text>
+<rect x="976" y="622" width="188" height="82" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="986" y="643" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">15</text>
+<text x="1006" y="643" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">gitops-check.yml</text>
+<text x="986" y="664" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">every pull request: no</text>
+<text x="986" y="680" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">plaintext secrets, images</text>
+<text x="986" y="696" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">pinned, no placeholders</text>
+<rect x="976" y="712" width="188" height="66" fill="#161616" stroke="#ecebe7" stroke-width="1.5"/>
+<text x="986" y="733" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">16</text>
+<text x="1006" y="733" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ecebe7" text-anchor="start">pages.yml</text>
+<text x="986" y="754" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">builds the project site</text>
+<text x="986" y="770" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">from the repository</text>
+<line x1="24" y1="792" x2="1176" y2="792" stroke="#ecebe7" stroke-width="1"/>
+<text x="24" y="818" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#a3a29d" text-anchor="start">Numbers give the order the range was first built in. A rebuild follows the same order (see the rebuild runbook).</text>
+<rect x="24" y="834" width="26" height="18" fill="none" stroke="#ecebe7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="62" y="848" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ecebe7" text-anchor="start">staged, not deployed</text>
+</svg>
